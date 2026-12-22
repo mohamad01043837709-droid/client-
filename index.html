@@ -11,6 +11,15 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>*{font-family:"Cairo",sans-serif}</style>
+  <!-- OneSignal - اللي اتفقنا عليه بس -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({ appId: "db132c6e-9e55-478a-aa6b-f26ca8f25efc" });
+    try{ await OneSignal.User.addTag("role", "courier"); }catch(e){}
+  });
+  </script>
 </head>
 
 <body class="bg-[#f4f6f9]">
