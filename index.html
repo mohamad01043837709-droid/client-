@@ -144,8 +144,26 @@ function playSound(){
     let a=new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg");
     a.play().catch(function(){});
   }catch(e){}
+  try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){}
 }
-function enableSound(){ soundOn=true; playSound(); alert("تم ✅ الصوت اشتغل"); }
+// إشعار فوق الموبايل حتى لو التطبيق مش مفتوح قدامه - دي اللي اتزودت للصوت
+function showNotif(title, body){
+  try{
+    if("Notification" in window && Notification.permission === "granted" && document.hidden){
+      new Notification(title, {body: body});
+    }
+  }catch(e){}
+}
+function enableSound(){
+  soundOn=true;
+  try{
+    if("Notification" in window && Notification.permission !== "granted"){
+      Notification.requestPermission();
+    }
+  }catch(e){}
+  playSound();
+  alert("تم ✅ الصوت والإشعارات اشتغلوا - هيجيلك إشعار حتى لو التطبيق مش مفتوح");
+}
 
 function getMsgs(o){
   if(!o||!o.messages) return [];
@@ -264,7 +282,7 @@ function renderJoinChat(){
   });
   c.scrollTop=c.scrollHeight;
   let mc=getJoinMsgs().length;
-  if(mc>lastJoinMsg&&lastJoinMsg>0) playSound();
+  if(mc>lastJoinMsg&&lastJoinMsg>0){ playSound(); showNotif("رسالة جديدة من المشرف", "افتح التطبيق عشان تشوفها"); }
   lastJoinMsg=mc;
 }
 document.getElementById("joinChatBtn").addEventListener("click",function(){
@@ -275,7 +293,6 @@ document.getElementById("joinChatBtn").addEventListener("click",function(){
   document.getElementById("joinChatIn").value="";
 });
 
-// شات المشرف بعد القبول - نفس الشات اللي عند المشرف
 function renderAdminChat(){
   let c=document.getElementById("adminChat");
   if(!c||!myJoin) return;
@@ -285,7 +302,7 @@ function renderAdminChat(){
   });
   c.scrollTop=c.scrollHeight;
   let mc=getJoinMsgs().length;
-  if(mc>lastAdminMsg&&lastAdminMsg>0) playSound();
+  if(mc>lastAdminMsg&&lastAdminMsg>0){ playSound(); showNotif("رسالة جديدة من المشرف", "افتح التطبيق عشان تشوفها"); }
   lastAdminMsg=mc;
 }
 document.getElementById("adminChatBtn").addEventListener("click",function(){
@@ -304,7 +321,6 @@ function listenDebt(){
   });
 }
 
-// المديونية + الرصيد - الزيادة بتتشال من أي مديونية جاية
 function calcMyDebt(){
   if(!savedUser) return;
   let total=0, earnT=0;
@@ -335,14 +351,14 @@ document.getElementById("avBtn").addEventListener("click",function(){
 
 db.ref("wassal_orders").on("value",function(s){
   let newOrders=Object.values(s.val()||{}).reverse();
-  if(avail&&newOrders.length>lastOrderCount&&lastOrderCount>0) playSound();
+  if(avail&&newOrders.length>lastOrderCount&&lastOrderCount>0){ playSound(); showNotif("أوردر جديد 📦", "في أوردر جديد، افتح التطبيق بسرعة"); }
   lastOrderCount=newOrders.length;
   orders=newOrders;
   calcMyDebt();
   let o=orders.find(function(x){return x.id===active;});
   if(o){
     let mc=getMsgs(o).length;
-    if(mc>lastMsgCount&&lastMsgCount>0) playSound();
+    if(mc>lastMsgCount&&lastMsgCount>0){ playSound(); showNotif("رسالة جديدة من العميل", "افتح التطبيق عشان تشوفها"); }
     lastMsgCount=mc;
     renderChat();
   }
@@ -405,7 +421,19 @@ function orderCard(o){
     let waitTxt=o.extraStatus==="waiting"?"<p class='text-xs text-amber-700 font-bold mt-1'>⏳ مستني العميل يقبل الزيادة أو يرفضها...</p>":o.extraStatus==="accepted"?"<p class='text-xs text-emerald-700 font-bold mt-1'>✅ العميل وافق على الزيادة</p>":o.extraStatus==="rejected"?"<p class='text-xs text-red-600 font-bold mt-1'>❌ العميل رفض الزيادة</p>":"";
     extraHtml="<div class='bg-blue-50 border rounded-xl p-2 mt-2'><b class='text-xs'>➕ زود على سعر المسافة</b><br><span class='text-[11px] text-slate-600'>سعر التوصيل: "+o.deliveryFee+" ج</span><div class='flex gap-2 mt-1'><input id='extra_"+o.id+"' type='number' placeholder='الزيادة - مثال 15' class='flex-1 px-2 py-1 rounded-lg border text-sm'><button onclick=\"addExtra('"+o.id+"')\" class='px-3 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold'>زود ✅</button></div>"+waitTxt+"</div>";
   }
-  d.innerHTML="<b>"+esc(o.item)+"</b><div class='bg-yellow-50 border border-yellow-300 rounded-xl p-2 my-2 text-center'><b>💰 هتلم من العميل: "+o.total+" ج كاملين</b><br><span class='text-xs'>تمن الحاجة: "+o.itemPrice+" ج + سعر التوصيل: "+o.deliveryFee+" ج<br>صافي ربحك: "+net.toFixed(0)+" ج - مديونية: "+debtAmt.toFixed(0)+" ج</span></div><span class='text-xs text-slate-600'>من: "+esc(o.pickup.place)+" "+esc(o.pickup.street)+" "+esc(o.pickup.building)+"<br>إلى: "+esc(o.dropoff.place)+" "+esc(o.dropoff.street)+" "+esc(o.dropoff.building)+"<br>المسافة: "+o.distanceKm+" كيلو - العميل: "+esc(o.clientPhone)+"<br><b>الحالة: "+statusTxt+"</b></span>"+extraHtml+"<div class='flex gap-2 mt-2'>"+(blocked&&o.status==="pending"?"<p class='text-red-600 font-bold text-center w-full'>مديونيتك "+myDebt.toFixed(0)+"</p>":(o.status==="pending"?'<button onclick="accept(\''+o.id+'\')" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold">قبول ✅</button><button onclick="rejectOrder(\''+o.id+'\')" class="flex-1 py-2 rounded-xl bg-red-600 text-white font-bold">رفض ❌</button>':''))+"</div><div class='space-y-2 mt-2'>"+(o.status==="accepted"?'<button onclick="openMapToPickupById(\''+o.id+'\')" class="w-full py-2 rounded-xl bg-blue-600 text-white font-bold">🗺️ خريطة - من موقعي للاستلام</button>':'')+(o.status==="picked_up"?'<button onclick="openMapToDropoffById(\''+o.id+'\')" class="w-full py-2 rounded-xl bg-blue-600 text-white font-bold">🗺️ خريطة - من الاستلام للتسليم</button>':'')+(o.status==="accepted"?'<button onclick="pickup(\''+o.id+'\')" class="w-full py-2 rounded-xl bg-amber-400 font-bold">تم الاستلام ✅ - دفعت '+o.itemPrice+' ج</button>':'')+(o.status==="picked_up"?'<button onclick="finish(\''+o.id+'\')" class="w-full py-2 rounded-xl bg-teal-700 text-white font-bold">تم التسليم ✅ - لمّيت '+o.total+' ج</button>':'')+"</div>";
+  // لو معاه أوردر مخلصش، زرار القبول بيتقفل - دي اللي اتزودت
+  let hasActive = orders.some(function(x){ return savedUser && x.courierPhone===savedUser.phone && (x.status==="accepted" || x.status==="picked_up"); });
+  let acceptBtnHtml = "";
+  if(o.status==="pending"){
+    if(hasActive){
+      acceptBtnHtml = "<p class='text-amber-700 font-bold text-center w-full text-xs'>⏳ خلص الأوردر اللي معاك الأول، وبعدين اقبل جديد</p>";
+    } else if(blocked){
+      acceptBtnHtml = "<p class='text-red-600 font-bold text-center w-full'>مديونيتك "+myDebt.toFixed(0)+"</p>";
+    } else {
+      acceptBtnHtml = '<button onclick="accept(\''+o.id+'\')" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold">قبول ✅</button><button onclick="rejectOrder(\''+o.id+'\')" class="flex-1 py-2 rounded-xl bg-red-600 text-white font-bold">رفض ❌</button>';
+    }
+  }
+  d.innerHTML="<b>"+esc(o.item)+"</b><div class='bg-yellow-50 border border-yellow-300 rounded-xl p-2 my-2 text-center'><b>💰 هتلم من العميل: "+o.total+" ج كاملين</b><br><span class='text-xs'>تمن الحاجة: "+o.itemPrice+" ج + سعر التوصيل: "+o.deliveryFee+" ج<br>صافي ربحك: "+net.toFixed(0)+" ج - مديونية: "+debtAmt.toFixed(0)+" ج</span></div><span class='text-xs text-slate-600'>من: "+esc(o.pickup.place)+" "+esc(o.pickup.street)+" "+esc(o.pickup.building)+"<br>إلى: "+esc(o.dropoff.place)+" "+esc(o.dropoff.street)+" "+esc(o.dropoff.building)+"<br>المسافة: "+o.distanceKm+" كيلو - العميل: "+esc(o.clientPhone)+"<br><b>الحالة: "+statusTxt+"</b></span>"+extraHtml+"<div class='flex gap-2 mt-2'>"+acceptBtnHtml+"</div><div class='space-y-2 mt-2'>"+(o.status==="accepted"?'<button onclick="openMapToPickupById(\''+o.id+'\')" class="w-full py-2 rounded-xl bg-blue-600 text-white font-bold">🗺️ خريطة - من موقعي للاستلام</button>':'')+(o.status==="picked_up"?'<button onclick="openMapToDropoffById(\''+o.id+'\')" class="w-full py-2 rounded-xl bg-blue-600 text-white font-bold">🗺️ خريطة - من الاستلام للتسليم</button>':'')+(o.status==="accepted"?'<button onclick="pickup(\''+o.id+'\')" class="w-full py-2 rounded-xl bg-amber-400 font-bold">تم الاستلام ✅ - دفعت '+o.itemPrice+' ج</button>':'')+(o.status==="picked_up"?'<button onclick="finish(\''+o.id+'\')" class="w-full py-2 rounded-xl bg-teal-700 text-white font-bold">تم التسليم ✅ - لمّيت '+o.total+' ج</button>':'')+"</div>";
   d.onclick=function(e){
     if(e.target.tagName==="BUTTON"||e.target.tagName==="INPUT") return;
     active=o.id;
@@ -453,9 +481,28 @@ function accept(id){
   if(myDebt>=200) return alert("مديونيتك "+myDebt.toFixed(0));
   let o=orders.find(function(x){return x.id===id;});
   if(o&&o.extraStatus==="waiting") return alert("استنى العميل يقبل الزيادة الأول");
-  db.ref("wassal_orders/"+id).update({status:"accepted",courierName:savedUser.name,courierPhone:savedUser.phone});
-  active=id;
-  if(o) setTimeout(function(){ openMapToPickup(o); },300);
+  // قفل أوردرين مع بعض - لو معاه أوردر مخلصش، ميقبلش
+  let hasActive = orders.some(function(x){ return x.courierPhone===savedUser.phone && (x.status==="accepted" || x.status==="picked_up"); });
+  if(hasActive) return alert("خلص الأوردر اللي معاك الأول ⏳");
+  // لو مندوب تاني قبله، ميقدرش ياخده منه - بنتأكد من السيرفر نفسه
+  db.ref("wassal_orders/"+id).transaction(function(cur){
+    if(!cur) return cur;
+    if(cur.status !== "pending") return;
+    cur.status = "accepted";
+    cur.courierName = savedUser.name;
+    cur.courierPhone = savedUser.phone;
+    return cur;
+  }, function(err, committed, snap){
+    if(err) return alert("حصلت مشكلة، جرب تاني");
+    if(!committed){
+      alert("الأوردر ده اتاخد خلاص ❌");
+      render();
+      return;
+    }
+    active=id;
+    let oo = snap.val();
+    if(oo) setTimeout(function(){ openMapToPickup(oo); },300);
+  });
 }
 function pickup(id){
   if(isBlocked) return alert("انت موقوف ⏸️");
