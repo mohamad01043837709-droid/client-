@@ -202,16 +202,16 @@ function setOrderStatus(id,st){
   if(o && o.status==="accepted" && st==="done") return alert("لازم تدوس تم الاستلام الأول");
   if(st==="done"){
     let fee = parseFloat(o.deliveryFee)||0;
-    let debtAmt = Math.round(fee*0.2);
-    // 1. نسجل الأوردر انه خلص
+    let debtAmt = Math.max(8, Math.round(fee*0.2));
     db.ref("wassal_orders/"+id).update({status:"done", settlement:{ratePerKm:8, debtRate:0.2, debtAmount:debtAmt, courierNet:Math.round(fee*0.8)}});
-    // 2. نزود المديونية على طول في مكان لوحدها - دي اللي بتخلي الـ 100 تقل
     db.ref("wassal_debts/"+safePhone(myPhone)).once("value").then(function(snap){
       let v=snap.val()||{};
       let oldTotal=parseFloat(v.totalDebt)||0;
       let oldPaid=parseFloat(v.paid)||0;
       db.ref("wassal_debts/"+safePhone(myPhone)).set({totalDebt:oldTotal+debtAmt, paid:oldPaid});
     });
+    totalDebtCounter += debtAmt;
+    updateDebtUI();
     alert("تم ✅ سلمت الأوردر - اتخصم منك "+debtAmt+" ج مديونية");
   } else {
     db.ref("wassal_orders/"+id).update({status:st});
