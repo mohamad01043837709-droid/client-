@@ -94,20 +94,41 @@ function checkStatus(){
   });
 }
 function getActiveOrders(){ return allOrders.filter(function(o){ return o.courierPhone===myPhone && (o.status==="accepted" || o.status==="picked_up"); }); }
+
+// === الماب الصح: مرحلتين ===
 function openCourierMap(id){
   let o = allOrders.find(function(x){ return x.id===id; }); if(!o) return;
   let pickupAddr = (o.pickup?o.pickup.address:"") || ((o.pickup?o.pickup.building:"")+" "+(o.pickup?o.pickup.street:""));
   let dropAddr = (o.dropoff?o.dropoff.address:"") || ((o.dropoff?o.dropoff.building:"")+" "+(o.dropoff?o.dropoff.street:""));
-  function openWithOrigin(origin){
-    let link = "https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origin)+"&destination="+encodeURIComponent(dropAddr+", القاهرة")+"&waypoints="+encodeURIComponent(pickupAddr+", القاهرة")+"&travelmode=driving";
-    window.open(link, "_blank");
+  // لو لسه ما استلمش: من مكان المندوب -> لمكان الاستلام
+  // لو استلم خلاص: من مكان الاستلام -> لمكان التسليم
+  if(o.status==="accepted"){
+    if(navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(function(pos){
+        let link="https://www.google.com/maps/dir/?api=1&origin="+pos.coords.latitude+","+pos.coords.longitude+"&destination="+encodeURIComponent(pickupAddr+", القاهرة")+"&travelmode=driving";
+        window.open(link,"_blank");
+      }, function(){
+        let link="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(pickupAddr+", القاهرة")+"&travelmode=driving";
+        window.open(link,"_blank");
+      }, {timeout:5000});
+    } else {
+      window.open("https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(pickupAddr+", القاهرة"),"_blank");
+    }
+  } else if(o.status==="picked_up"){
+    if(navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(function(pos){
+        let link="https://www.google.com/maps/dir/?api=1&origin="+pos.coords.latitude+","+pos.coords.longitude+"&destination="+encodeURIComponent(dropAddr+", القاهرة")+"&travelmode=driving";
+        window.open(link,"_blank");
+      }, function(){
+        let link="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(pickupAddr+", القاهرة")+"&destination="+encodeURIComponent(dropAddr+", القاهرة")+"&travelmode=driving";
+        window.open(link,"_blank");
+      }, {timeout:5000});
+    } else {
+      window.open("https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(pickupAddr+", القاهرة")+"&destination="+encodeURIComponent(dropAddr+", القاهرة"),"_blank");
+    }
   }
-  if(navigator.geolocation){
-    navigator.geolocation.getCurrentPosition(function(pos){
-      openWithOrigin(pos.coords.latitude+","+pos.coords.longitude);
-    }, function(){ openWithOrigin(pickupAddr+", القاهرة"); }, {timeout:5000});
-  } else { openWithOrigin(pickupAddr+", القاهرة"); }
 }
+
 db.ref("wassal_orders").on("value", function(s){
   let all=Object.values(s.val()||{}); allOrders=all;
   let avail=all.filter(function(o){ return o.status==="pending"; });
@@ -122,7 +143,7 @@ db.ref("wassal_orders").on("value", function(s){
     avail.reverse().forEach(function(o){
       let d=document.createElement("div"); d.className="p-3 border rounded-xl bg-white";
       let canAccept = active.length < 1;
-      d.innerHTML="<b>"+esc(o.item)+"</b><br><span class='text-xs'>من: "+esc(o.pickup.building)+" "+esc(o.pickup.street)+" إلى: "+esc(o.dropoff.building)+" "+esc(o.dropoff.street)+"<br>هتاخد: "+o.total+" ج - العميل: "+esc(o.clientPhone)+"</span><div class='flex gap-2 mt-2'><button onclick=\"openCourierMap('"+o.id+"')\" class='flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs'>🗺️ افتح الماب - من مكانك للاستلام للتسليم</button><button onclick=\"acceptOrder('"+o.id+"')\" class='flex-1 py-2 rounded-xl "+(canAccept?"bg-emerald-600 text-white":"bg-slate-300 text-slate-500")+" font-bold text-xs'>"+(canAccept?"اقبل ✅":"معاك أوردر خلاص")+"</button></div>";
+      d.innerHTML="<b>"+esc(o.item)+"</b><br><span class='text-xs'>من: "+esc(o.pickup.building)+" "+esc(o.pickup.street)+" إلى: "+esc(o.dropoff.building)+" "+esc(o.dropoff.street)+"<br>هتاخد: "+o.total+" ج - العميل: "+esc(o.clientPhone)+"</span><div class='flex gap-2 mt-2'><button onclick=\"acceptOrder('"+o.id+"')\" class='w-full py-2 rounded-xl "+(canAccept?"bg-emerald-600 text-white":"bg-slate-300 text-slate-500")+" font-bold text-xs'>"+(canAccept?"اقبل ✅":"معاك أوردر خلاص")+"</button></div>";
       box.appendChild(d);
     });
   }
@@ -133,8 +154,19 @@ db.ref("wassal_orders").on("value", function(s){
     box2.innerHTML="";
     mine.reverse().forEach(function(o){
       let d=document.createElement("div"); d.className="p-3 border rounded-xl "+(o.status==="done"?"bg-slate-50":"bg-white");
-      let st=o.status==="accepted"?"تم القبول - شغال":o.status==="picked_up"?"تم الاستلام - شغال":"تم ✅";
-      d.innerHTML="<b>"+esc(o.item)+"</b> - "+esc(st)+"<br><span class='text-xs'>العميل: "+esc(o.clientPhone)+" - هتاخد: "+o.total+" ج</span><div class='flex gap-2 mt-2'><button onclick=\"openCourierMap('"+o.id+"')\" class='w-full py-2 rounded-xl bg-blue-600 text-white font-bold text-xs'>🗺️ افتح الماب - من مكانك للاستلام للتسليم</button></div><div class='flex gap-2 mt-2'><button onclick=\"setOrderStatus('"+o.id+"','picked_up')\" class='flex-1 py-1 rounded-lg bg-amber-400 font-bold text-xs'>استلمت ✅</button><button onclick=\"setOrderStatus('"+o.id+"','done')\" class='flex-1 py-1 rounded-lg bg-emerald-600 text-white font-bold text-xs'>تم التسليم ✅</button></div><div class='flex gap-2 mt-2'><input id='extra_"+o.id+"' type='number' placeholder='اطلب زيادة كام؟' class='flex-1 px-2 py-1 border rounded-lg text-xs'><button onclick=\"askExtra('"+o.id+"')\" class='px-3 py-1 bg-orange-600 text-white rounded-lg text-xs font-bold'>اطلب زيادة</button></div>";
+      let buttonsHTML = "";
+      if(o.status==="accepted"){
+        // المرحلة 1: لسه ما استلمش - خريطة الاستلام + تم الاستلام بس
+        buttonsHTML = "<div class='flex gap-2 mt-2'><button onclick=\"openCourierMap('"+o.id+"')\" class='flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs'>🗺️ خريطة الاستلام</button><button onclick=\"setOrderStatus('"+o.id+"','picked_up')\" class='flex-1 py-2 rounded-xl bg-amber-400 font-bold text-xs'>تم الاستلام ✅</button></div>";
+      } else if(o.status==="picked_up"){
+        // المرحلة 2: استلم خلاص - خريطة التسليم + تم التسليم بس - مفيش استلام تاني
+        buttonsHTML = "<div class='flex gap-2 mt-2'><button onclick=\"openCourierMap('"+o.id+"')\" class='flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs'>🗺️ خريطة التسليم</button><button onclick=\"setOrderStatus('"+o.id+"','done')\" class='flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs'>تم التسليم ✅</button></div>";
+      } else if(o.status==="done"){
+        // خلاص - مفيش زراير خالص
+        buttonsHTML = "<div class='text-center py-2 text-emerald-700 font-bold text-xs'>✅ تم التسليم - خلاص</div>";
+      }
+      let st=o.status==="accepted"?"تم القبول - روح استلم":o.status==="picked_up"?"تم الاستلام - روح سلم":"تم ✅";
+      d.innerHTML="<b>"+esc(o.item)+"</b> - "+esc(st)+"<br><span class='text-xs'>العميل: "+esc(o.clientPhone)+" - هتاخد: "+o.total+" ج</span>"+buttonsHTML+"<div class='flex gap-2 mt-2'><input id='extra_"+o.id+"' type='number' placeholder='اطلب زيادة كام؟' class='flex-1 px-2 py-1 border rounded-lg text-xs'><button onclick=\"askExtra('"+o.id+"')\" class='px-3 py-1 bg-orange-600 text-white rounded-lg text-xs font-bold'>اطلب زيادة</button></div>";
       d.onclick=function(){ activeId=o.id; renderChat(); };
       box2.appendChild(d);
     });
@@ -148,7 +180,15 @@ function acceptOrder(id){
   db.ref("wassal_orders/"+id).update({status:"accepted", courierPhone:myPhone, courierName:myName});
   activeId=id; alert("تم ✅ قبلت الأوردر");
 }
-function setOrderStatus(id,st){ db.ref("wassal_orders/"+id).update({status:st}); if(st==="done"){ db.ref("wassal_orders/"+id).once("value").then(function(s){ let o=s.val(); if(o && o.deliveryFee){ db.ref("wassal_orders/"+id+"/settlement").set({ratePerKm:8, debtRate:0.2, debtAmount:Math.round(o.deliveryFee*0.2), courierNet:Math.round(o.deliveryFee*0.8)}); } }); } }
+function setOrderStatus(id,st){
+  // حماية: لو الأوردر خلصان، مينفعش يرجع استلام تاني
+  let o = allOrders.find(function(x){ return x.id===id; });
+  if(o && o.status==="done") return;
+  if(o && o.status==="picked_up" && st==="picked_up") return;
+  if(o && o.status==="accepted" && st==="done") return alert("لازم تدوس تم الاستلام الأول");
+  db.ref("wassal_orders/"+id).update({status:st});
+  if(st==="done"){ db.ref("wassal_orders/"+id).once("value").then(function(s){ let ord=s.val(); if(ord && ord.deliveryFee){ db.ref("wassal_orders/"+id+"/settlement").set({ratePerKm:8, debtRate:0.2, debtAmount:Math.round(ord.deliveryFee*0.2), courierNet:Math.round(ord.deliveryFee*0.8)}); } }); }
+}
 function askExtra(id){ let v=parseFloat(document.getElementById("extra_"+id).value)||0; if(!v) return alert("اكتب الزيادة كام"); db.ref("wassal_orders/"+id).update({deliveryExtra:v, extraStatus:"waiting"}); alert("تم ✅ بعت طلب زيادة للعميل"); }
 function renderChat(){ let o=allOrders.find(function(x){ return x.id===activeId; }); if(!o) return; let c=document.getElementById("chat"); c.innerHTML=""; let msgs=o.messages?Object.values(o.messages):[]; if(lastChatCount>0 && msgs.length>lastChatCount){ playSound(); showNotif("رسالة من العميل","افتح التطبيق"); } lastChatCount=msgs.length; msgs.forEach(function(m){ c.innerHTML+="<div class='mb-1 "+(m.sender==="courier"?"text-left":"text-right")+"'><span class='inline-block px-2 py-1 rounded-xl "+(m.sender==="courier"?"bg-orange-600 text-white":"bg-white border")+"'>"+esc(m.text)+"</span></div>"; }); c.scrollTop=c.scrollHeight; }
 document.getElementById("chatBtn").addEventListener("click", function(){ if(!activeId) return alert("اقبل أوردر الأول"); let t=document.getElementById("chatIn").value.trim(); if(!t) return; db.ref("wassal_orders/"+activeId+"/messages").push({sender:"courier", text:t}); document.getElementById("chatIn").value=""; });
