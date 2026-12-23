@@ -17,4 +17,134 @@
 <button id="installBtn" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-extrabold">📲 ثبّت التطبيق على الشاشة</button>
 <button onclick="enableSound()" class="w-full py-2 rounded-xl bg-amber-400 font-bold text-sm">🔔 شغل صوت التنبيهات</button>
 <div id="registerBox" class="bg-white rounded-2xl border p-5 space-y-3">
-<h2 class="font-extrabold">👋 سجل كم
+<h2 class="font-extrabold">👋 سجل كمندوب</h2>
+<input id="cName" placeholder="اسمك" class="w-full px-3 py-2 rounded-xl border text-sm">
+<input id="cPhone" placeholder="رقم موبايلك 01xxxxxxxxx" class="w-full px-3 py-2 rounded-xl border text-sm">
+<input id="cArea" placeholder="منطقتك - مثلا: الزيتون" class="w-full px-3 py-2 rounded-xl border text-sm">
+<select id="cVehicle" class="w-full px-3 py-2 rounded-xl border text-sm"><option value="موتوسيكل">موتوسيكل</option><option value="عربية">عربية</option><option value="عجلة">عجلة</option><option value="على رجلي">على رجلي</option></select>
+<button onclick="registerCourier()" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-extrabold">تم التسجيل ✅</button>
+<p id="regMsg" class="text-center text-sm font-bold text-emerald-700"></p>
+<p id="statusMsg" class="text-center text-sm font-bold text-amber-700"></p>
+</div>
+<div id="welcomeBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center"><b id="welcomeName">أهلاً بيك</b><p class="text-xs">انت مسجل، ومش هنطلب منك بياناتك تاني ✅</p><p id="myStatus" class="text-xs font-bold mt-1"></p></div>
+<div id="mainBox" class="hidden space-y-4">
+<div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">📦 الأوردرات المتاحة</h2><div id="orders" class="space-y-3 mt-3 text-sm"></div></div>
+<div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">أوردراتي</h2><div id="myOrders" class="space-y-3 mt-3 text-sm"></div></div>
+<div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">محادثة العميل</h2><div id="chat" class="h-32 overflow-y-auto bg-slate-50 border rounded-xl p-3 my-2 text-xs">اقبل أوردر الأول</div><div class="flex gap-2"><input id="chatIn" placeholder="اكتب للعميل..." class="flex-1 px-3 py-2 rounded-xl border text-sm"><button id="chatBtn" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-bold">إرسال</button></div></div>
+<div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">💬 الدعم</h2><div id="supportChat" class="h-32 overflow-y-auto bg-slate-50 border rounded-xl p-3 my-2 text-xs">اكتب للمشرف هنا</div><div class="flex gap-2"><input id="supportIn" placeholder="اكتب للمشرف..." class="flex-1 px-3 py-2 rounded-xl border text-sm"><button onclick="sendSupportMsg()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">إرسال</button></div></div>
+<div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">أدواتي</h2><div class="flex flex-wrap gap-2 mt-3"><button onclick="showMyDebt()" class="px-3 py-2 bg-amber-100 rounded-xl text-xs font-bold">💰 مديونيتي</button><button onclick="showMyOrdersCount()" class="px-3 py-2 bg-blue-100 rounded-xl text-xs font-bold">📦 أوردراتي</button><button onclick="showAppInfoCourier()" class="px-3 py-2 bg-white border rounded-xl text-xs font-bold">ℹ️ معلومات</button><button onclick="refreshAllCourier()" class="px-3 py-2 bg-white border rounded-xl text-xs font-bold">🔄 ريفريش</button></div><p class="text-xs text-slate-500 mt-2 text-center">الشغل حر 24 ساعة ✅</p></div>
+</div>
+</main>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyCQcnlOxguN-gEWY9Wf_Mr5GDjKFbqDsHg",authDomain:"saree3-d9156.firebaseapp.com",databaseURL:"https://saree3-d9156-default-rtdb.firebaseio.com",projectId:"saree3-d9156",storageBucket:"saree3-d9156.firebasestorage.app",messagingSenderId:"110861858344",appId:"1:110861858344:web:e23c3fc0d2323b5825a71d"});
+const db = firebase.database();
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function safePhone(p){ return String(p||"").replace(/[^0-9+]/g,"").slice(0,15); }
+let soundOn=false, lastOrderCount=0, lastChatCount=0;
+function playSound(){ if(!soundOn) return; try{ let a=new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg"); a.play().catch(function(){}); }catch(e){} try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){} }
+function showNotif(t,b){ try{ if("Notification" in window && Notification.permission==="granted" && document.hidden){ new Notification(t,{body:b}); } }catch(e){} }
+function enableSound(){ soundOn=true; try{ if("Notification" in window && Notification.permission!=="granted"){ Notification.requestPermission(); } }catch(e){} playSound(); alert("تم ✅ الصوت اشتغل"); }
+let myPhone = localStorage.getItem("wassal_courier_phone") || "";
+let myName = localStorage.getItem("wassal_courier_name") || "";
+let myArea = localStorage.getItem("wassal_courier_area") || "";
+let myVehicle = localStorage.getItem("wassal_courier_vehicle") || "موتوسيكل";
+let activeId=null, allOrders=[], myStatus="pending";
+function showRegistered(){
+  if(myPhone && myName){
+    document.getElementById("registerBox").classList.add("hidden");
+    document.getElementById("welcomeBox").classList.remove("hidden");
+    document.getElementById("mainBox").classList.remove("hidden");
+    document.getElementById("welcomeName").textContent = "أهلاً بيك يا " + myName + " 👋";
+    document.getElementById("cName").value = myName;
+    document.getElementById("cPhone").value = myPhone;
+    document.getElementById("cArea").value = myArea;
+    document.getElementById("cVehicle").value = myVehicle;
+    checkStatus();
+    loadSupportChat();
+  }
+}
+showRegistered();
+function registerCourier(){
+  let n=document.getElementById("cName").value.trim();
+  let p=document.getElementById("cPhone").value.trim();
+  let a=document.getElementById("cArea").value.trim();
+  let v=document.getElementById("cVehicle").value;
+  if(n.length<2) return alert("اكتب اسمك");
+  if(p.length<11) return alert("اكتب رقم موبايل صح");
+  if(a.length<2) return alert("اكتب منطقتك");
+  myPhone=p; myName=n; myArea=a; myVehicle=v;
+  localStorage.setItem("wassal_courier_phone",p);
+  localStorage.setItem("wassal_courier_name",n);
+  localStorage.setItem("wassal_courier_area",a);
+  localStorage.setItem("wassal_courier_vehicle",v);
+  db.ref("wassal_join_requests/"+safePhone(p)).set({phone:safePhone(p), name:n, area:a, vehicle:v, status:"pending", time:Date.now()}).then(function(){
+    document.getElementById("regMsg").textContent="تم ✅ اتسجلت، مستني المشرف يقبلك";
+    showRegistered();
+  });
+}
+function checkStatus(){
+  if(!myPhone) return;
+  db.ref("wassal_join_requests/"+safePhone(myPhone)).on("value", function(s){
+    let j=s.val(); if(!j) return;
+    myStatus=j.status||"pending";
+    let el=document.getElementById("myStatus");
+    let st=document.getElementById("statusMsg");
+    if(myStatus==="approved"){ el.textContent="✅ تم قبولك، تقدر تقبل أوردرات دلوقتي"; if(st) st.textContent=""; }
+    else if(myStatus==="rejected"){ el.textContent="❌ اترفضت، كلم المشرف"; }
+    else { el.textContent="⏳ مستني المشرف يقبلك"; }
+  });
+  db.ref("wassal_blocked_couriers/"+safePhone(myPhone)).on("value", function(s){
+    let b=s.val(); if(b && b.blocked){ document.getElementById("myStatus").textContent="⏸️ انت محظور حالياً، كلم المشرف"; }
+  });
+}
+db.ref("wassal_orders").on("value", function(s){
+  let all=Object.values(s.val()||{}); allOrders=all;
+  let avail=all.filter(function(o){ return o.status==="pending"; });
+  if(lastOrderCount>0 && avail.length>lastOrderCount){ playSound(); showNotif("أوردر جديد 📦","في أوردر جديد متاح"); }
+  lastOrderCount=avail.length;
+  let box=document.getElementById("orders");
+  if(!avail.length){ box.innerHTML="<div class='text-center text-slate-400 text-xs py-4'>مفيش أوردرات متاحة دلوقتي</div>"; }
+  else{
+    box.innerHTML="";
+    avail.reverse().forEach(function(o){
+      let d=document.createElement("div"); d.className="p-3 border rounded-xl bg-white";
+      d.innerHTML="<b>"+esc(o.item)+"</b><br><span class='text-xs'>من: "+esc(o.pickup.building)+" "+esc(o.pickup.street)+" إلى: "+esc(o.dropoff.building)+" "+esc(o.dropoff.street)+"<br>هتاخد: "+o.total+" ج - العميل: "+esc(o.clientPhone)+"</span><div class='flex gap-2 mt-2'><a href='"+(o.googleMapsLink||"#")+"' target='_blank' class='flex-1 text-center py-2 rounded-xl bg-blue-600 text-white font-bold text-xs'>🗺️ افتح الماب</a><button onclick=\"acceptOrder('"+o.id+"')\" class='flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs'>اقبل ✅</button></div>";
+      box.appendChild(d);
+    });
+  }
+  let mine=all.filter(function(o){ return o.courierPhone===myPhone; });
+  let box2=document.getElementById("myOrders");
+  if(!mine.length){ box2.innerHTML="<div class='text-center text-slate-400 text-xs py-4'>لسه مقبلتش أوردرات</div>"; }
+  else{
+    box2.innerHTML="";
+    mine.reverse().forEach(function(o){
+      let d=document.createElement("div"); d.className="p-3 border rounded-xl bg-white";
+      let st=o.status==="accepted"?"تم القبول":o.status==="picked_up"?"تم الاستلام":"تم ✅";
+      d.innerHTML="<b>"+esc(o.item)+"</b> - "+esc(st)+"<br><span class='text-xs'>العميل: "+esc(o.clientPhone)+" - هتاخد: "+o.total+" ج</span><div class='flex gap-2 mt-2'><button onclick=\"setOrderStatus('"+o.id+"','picked_up')\" class='flex-1 py-1 rounded-lg bg-amber-400 font-bold text-xs'>استلمت ✅</button><button onclick=\"setOrderStatus('"+o.id+"','done')\" class='flex-1 py-1 rounded-lg bg-emerald-600 text-white font-bold text-xs'>تم التسليم ✅</button></div><div class='flex gap-2 mt-2'><input id='extra_"+o.id+"' type='number' placeholder='اطلب زيادة كام؟' class='flex-1 px-2 py-1 border rounded-lg text-xs'><button onclick=\"askExtra('"+o.id+"')\" class='px-3 py-1 bg-orange-600 text-white rounded-lg text-xs font-bold'>اطلب زيادة</button></div>";
+      d.onclick=function(){ activeId=o.id; renderChat(); };
+      box2.appendChild(d);
+    });
+  }
+  if(activeId) renderChat();
+});
+function acceptOrder(id){
+  if(myStatus!=="approved") return alert("لسه المشرف مقبلكش، استنى القبول الأول");
+  db.ref("wassal_orders/"+id).update({status:"accepted", courierPhone:myPhone, courierName:myName});
+  activeId=id; alert("تم ✅ قبلت الأوردر");
+}
+function setOrderStatus(id,st){ db.ref("wassal_orders/"+id).update({status:st}); if(st==="done"){ db.ref("wassal_orders/"+id).once("value").then(function(s){ let o=s.val(); if(o && o.deliveryFee){ db.ref("wassal_orders/"+id+"/settlement").set({ratePerKm:8, debtRate:0.2, debtAmount:Math.round(o.deliveryFee*0.2), courierNet:Math.round(o.deliveryFee*0.8)}); } }); } }
+function askExtra(id){ let v=parseFloat(document.getElementById("extra_"+id).value)||0; if(!v) return alert("اكتب الزيادة كام"); db.ref("wassal_orders/"+id).update({deliveryExtra:v, extraStatus:"waiting"}); alert("تم ✅ بعت طلب زيادة للعميل"); }
+function renderChat(){ let o=allOrders.find(function(x){ return x.id===activeId; }); if(!o) return; let c=document.getElementById("chat"); c.innerHTML=""; let msgs=o.messages?Object.values(o.messages):[]; if(lastChatCount>0 && msgs.length>lastChatCount){ playSound(); showNotif("رسالة من العميل","افتح التطبيق"); } lastChatCount=msgs.length; msgs.forEach(function(m){ c.innerHTML+="<div class='mb-1 "+(m.sender==="courier"?"text-left":"text-right")+"'><span class='inline-block px-2 py-1 rounded-xl "+(m.sender==="courier"?"bg-orange-600 text-white":"bg-white border")+"'>"+esc(m.text)+"</span></div>"; }); c.scrollTop=c.scrollHeight; }
+document.getElementById("chatBtn").addEventListener("click", function(){ if(!activeId) return alert("اقبل أوردر الأول"); let t=document.getElementById("chatIn").value.trim(); if(!t) return; db.ref("wassal_orders/"+activeId+"/messages").push({sender:"courier", text:t}); document.getElementById("chatIn").value=""; });
+function showMyDebt(){ if(!myPhone) return; db.ref("wassal_debts/"+safePhone(myPhone)).once("value").then(function(s){ let paid=(s.val()&&s.val().paid)||0; let total=0; allOrders.forEach(function(o){ if(o.courierPhone===myPhone && o.status==="done"){ total+=(o.settlement&&o.settlement.debtAmount)||Math.round((o.deliveryFee||0)*0.2); } }); alert("مديونيتك: "+(total-paid)+" ج - دفعت: "+paid+" ج"); }); }
+function showMyOrdersCount(){ let mine=allOrders.filter(function(o){ return o.courierPhone===myPhone; }); alert("عدد أوردراتك: "+mine.length+" - تم منهم: "+mine.filter(function(o){ return o.status==="done"; }).length); }
+function showAppInfoCourier(){ alert("وصل أي حاجة - مندوب\nاسمك: "+myName+"\nرقمك: "+myPhone+"\nمنطقتك: "+myArea+"\nالشغل حر 24 ساعة ✅"); }
+function refreshAllCourier(){ location.reload(); }
+function sendSupportMsg(){ if(!myPhone) return alert("سجل الأول"); let t=document.getElementById("supportIn").value.trim(); if(!t) return; db.ref("wassal_join_requests/"+safePhone(myPhone)+"/messages").push({sender:"courier", text:t}); document.getElementById("supportIn").value=""; alert("تم ✅ رسالتك وصلت للمشرف"); }
+function loadSupportChat(){ if(!myPhone) return; db.ref("wassal_join_requests/"+safePhone(myPhone)+"/messages").on("value", function(s){ let c=document.getElementById("supportChat"); if(!c) return; c.innerHTML=""; Object.values(s.val()||{}).forEach(function(m){ c.innerHTML+="<div class='mb-1 "+(m.sender==="courier"?"text-left":"text-right")+"'><span class='inline-block px-2 py-1 rounded-xl "+(m.sender==="courier"?"bg-orange-600 text-white":"bg-white border")+"'>"+esc(m.text)+"</span></div>"; }); c.scrollTop=c.scrollHeight; }); }
+let deferredPrompt=null; let installBtn=document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredPrompt=e; });
+if(installBtn) installBtn.addEventListener("click", function(){ if(deferredPrompt){ deferredPrompt.prompt(); } else { alert("دوس 3 نقط فوق، وبعدها إضافة إلى الشاشة الرئيسية / تثبيت التطبيق"); } });
+</script>
+</body>
+</html>
