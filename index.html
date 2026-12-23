@@ -197,22 +197,36 @@ function acceptOrder(id){
 }
 function setOrderStatus(id,st){
   let o = allOrders.find(function(x){ return x.id===id; });
-  if(o && o.status==="done") return;
-  if(o && o.status==="picked_up" && st==="picked_up") return;
-  if(o && o.status==="accepted" && st==="done") return alert("لازم تدوس تم الاستلام الأول");
+  if(!o) return alert("الأوردر مش موجود، اعمل ريفريش");
+  if(o.status==="done") return;
+  if(o.status==="picked_up" && st==="picked_up") return;
+  if(o.status==="accepted" && st==="done") return alert("لازم تدوس تم الاستلام الأول");
   if(st==="done"){
     let fee = parseFloat(o.deliveryFee)||0;
     let debtAmt = Math.max(8, Math.round(fee*0.2));
-    db.ref("wassal_orders/"+id).update({status:"done", settlement:{ratePerKm:8, debtRate:0.2, debtAmount:debtAmt, courierNet:Math.round(fee*0.8)}});
-    db.ref("wassal_debts/"+safePhone(myPhone)).once("value").then(function(snap){
-      let v=snap.val()||{};
-      let oldTotal=parseFloat(v.totalDebt)||0;
-      let oldPaid=parseFloat(v.paid)||0;
-      db.ref("wassal_debts/"+safePhone(myPhone)).set({totalDebt:oldTotal+debtAmt, paid:oldPaid});
+    db.ref("wassal_orders/"+id).update({status:"done", settlement:{ratePerKm:8, debtRate:0.2, debtAmount:debtAmt, courierNet:Math.round(fee*0.8), settledAt:Date.now()}}).then(function(){
+      db.ref("wassal_debts/"+safePhone(myPhone)).transaction(function(curr){
+        let oldTotal=parseFloat(curr&&curr.totalDebt)||0;
+        let oldPaid=parseFloat(curr&&curr.paid)||0;
+        let resetAt=parseFloat(curr&&curr.debtResetAt)||0;
+        let out=Object.assign({}, curr||{});
+        out.totalDebt=oldTotal+debtAmt;
+        out.paid=oldPaid;
+        out.debtResetAt=resetAt;
+        out.lastPaid=curr&&curr.lastPaid?curr.lastPaid:Date.now();
+        return out;
+      }, function(err, committed){
+        if(err || !committed){
+          alert("الأوردر اتسلم، بس المديونية متسجلتش - جرب ريفريش وكلم المشرف. الخطأ: "+(err?err.message:""));
+          return;
+        }
+        totalDebtCounter += debtAmt;
+        updateDebtUI();
+        alert("تم ✅ سلمت الأوردر - اتخصم منك "+debtAmt+" ج مديونية");
+      });
+    }).catch(function(e){
+      alert("حصل خطأ في تسليم الأوردر: "+e.message);
     });
-    totalDebtCounter += debtAmt;
-    updateDebtUI();
-    alert("تم ✅ سلمت الأوردر - اتخصم منك "+debtAmt+" ج مديونية");
   } else {
     db.ref("wassal_orders/"+id).update({status:st});
   }
