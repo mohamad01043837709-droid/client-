@@ -12,10 +12,11 @@
 <style>*{font-family:"Cairo",sans-serif}</style>
 </head>
 <body class="bg-[#f4f6f9]">
-<header class="bg-white border-b"><div class="max-w-3xl mx-auto px-4 py-3 flex justify-between items-center"><div class="flex gap-2 items-center"><div class="w-10 h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center font-extrabold">و</div><div><h1 class="font-extrabold">وصل أي حاجة</h1><p class="text-[11px] text-slate-500">تطبيق المندوب</p></div></div><span class="text-xs font-bold px-3 py-1 rounded-full bg-orange-50 text-orange-800">مندوب</span></div></header>
+<header class="bg-white border-b"><div class="max-w-3xl mx-auto px-4 py-3 flex justify-between items-center"><div class="flex gap-2 items-center"><div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold">و</div><div><h1 class="font-extrabold">وصل أي حاجة</h1><p class="text-[11px] text-slate-500">تطبيق المندوب</p></div></div><span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800">مندوب</span></div></header>
 <main class="max-w-3xl mx-auto px-4 py-5 space-y-4">
 <button id="installBtn" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-extrabold">📲 ثبّت التطبيق على الشاشة</button>
 <button onclick="enableSound()" class="w-full py-2 rounded-xl bg-amber-400 font-bold text-sm">🔔 شغل صوت التنبيهات</button>
+
 <div id="registerBox" class="bg-white rounded-2xl border p-5 space-y-3">
 <h2 class="font-extrabold">👋 سجل كمندوب</h2>
 <input id="cName" placeholder="اسمك" class="w-full px-3 py-2 rounded-xl border text-sm">
@@ -29,27 +30,27 @@
 <div id="welcomeBox" class="hidden space-y-4">
 <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center"><b id="welcomeName">أهلاً بيك</b><p class="text-xs">انت مسجل، ومش هنطلب منك بياناتك تاني ✅</p><p id="myStatus" class="text-xs font-bold mt-1"></p><p class="text-xs font-bold mt-1">تقدر تقبل أوردر واحد بس ✅</p><p id="activeCount" class="text-xs font-bold mt-1">معاك دلوقتي: 0 أوردر شغال</p></div>
 
-<!-- المديونية ظاهرة فوق خالص -->
 <div class="bg-white rounded-2xl border-2 border-amber-400 p-4">
 <div class="flex justify-between items-center"><h2 class="font-extrabold">💰 مديونيتي</h2><span class="text-xs font-bold bg-amber-100 px-2 py-1 rounded-full">الحد الأقصى: 200 ج</span></div>
 <p class="text-2xl font-extrabold mt-2"><span id="debtNow">0</span> ج <span class="text-sm text-slate-500">/ 200 ج</span></p>
-<div class="w-full h-3 bg-slate-200 rounded-full mt-2 overflow-hidden"><div id="debtBar" class="h-3 bg-red-500 rounded-full" style="width:0%"></div></div>
+<div class="w-full h-3 bg-slate-200 rounded-full mt-2 overflow-hidden"><div id="debtBar" class="h-3 bg-emerald-500 rounded-full" style="width:0%"></div></div>
 <p id="debtMsg" class="text-xs font-bold mt-2 text-emerald-700">✅ انت تمام، مديونيتك قليلة</p>
-<p class="text-[11px] text-slate-500 mt-1">كل أوردر بتخلصه بيتخصم منه 20% للمشرف، وبتتجمع هنا. لما توصل 200 ج لازم تدفع للمشرف.</p>
-<button onclick="showMyDebt()" class="w-full mt-2 py-2 rounded-xl bg-amber-400 font-bold text-sm">عرض تفاصيل المديونية</button>
+</div>
+
+<div class="bg-white rounded-2xl border-2 border-emerald-300 p-4">
+<h2 class="font-extrabold">💵 فلوسي اللي عند المشرف</h2>
+<p class="text-sm mt-1">المشرف مديلك: <b><span id="walletGiven">0</span> ج</b></p>
+<p class="text-sm">عليك مديونية: <b><span id="walletDebt">0</span> ج</b></p>
+<p class="text-sm">فاضلك معاه: <b class="text-emerald-700"><span id="walletLeft">0</span> ج</b></p>
+<p class="text-[11px] text-slate-500 mt-1">كل ما تخلص أوردر، المديونية بتزيد والفاضل بيقل لوحده.</p>
 </div>
 </div>
 
 <div id="mainBox" class="hidden space-y-4">
 <div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">📦 الأوردرات المتاحة</h2><div id="orders" class="space-y-3 mt-3 text-sm"></div></div>
 <div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">أوردراتي</h2><div id="myOrders" class="space-y-3 mt-3 text-sm"></div></div>
-
-<!-- محادثة العميل -->
-<div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">💬 محادثة العميل</h2><p id="chatOrderInfo" class="text-xs text-slate-500">اقبل أوردر ودوس عليه عشان تكلم عميله</p><div id="chat" class="h-32 overflow-y-auto bg-slate-50 border rounded-xl p-3 my-2 text-xs">اقبل أوردر الأول</div><div class="flex gap-2"><input id="chatIn" placeholder="اكتب للعميل..." class="flex-1 px-3 py-2 rounded-xl border text-sm"><button id="chatBtn" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-bold">إرسال</button></div></div>
-
-<!-- محادثة المشرف -->
+<div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">💬 محادثة العميل</h2><p id="chatOrderInfo" class="text-xs text-slate-500">اقبل أوردر ودوس عليه عشان تكلم عميله</p><div id="chat" class="h-32 overflow-y-auto bg-slate-50 border rounded-xl p-3 my-2 text-xs">اقبل أوردر الأول</div><div class="flex gap-2"><input id="chatIn" placeholder="اكتب للعميل..." class="flex-1 px-3 py-2 rounded-xl border text-sm"><button id="chatBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">إرسال</button></div></div>
 <div class="bg-white rounded-2xl border-2 border-blue-300 p-5"><h2 class="font-extrabold">👨‍💼 محادثة المشرف</h2><p class="text-xs text-slate-500">كلم المشرف في أي مشكلة، مديونية، حظر، أي حاجة</p><div id="supChat" class="h-32 overflow-y-auto bg-blue-50 border rounded-xl p-3 my-2 text-xs">اكتب للمشرف هنا...</div><div class="flex gap-2"><input id="supChatIn" placeholder="اكتب للمشرف..." class="flex-1 px-3 py-2 rounded-xl border text-sm"><button id="supChatBtn" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">إرسال للمشرف</button></div></div>
-
 <div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">أدواتي</h2><div class="flex flex-wrap gap-2 mt-3"><button onclick="showMyOrdersCount()" class="px-3 py-2 bg-blue-100 rounded-xl text-xs font-bold">📦 أوردراتي</button><button onclick="showAppInfoCourier()" class="px-3 py-2 bg-white border rounded-xl text-xs font-bold">ℹ️ معلومات</button><button onclick="refreshAllCourier()" class="px-3 py-2 bg-white border rounded-xl text-xs font-bold">🔄 ريفريش</button></div><p class="text-xs text-slate-500 mt-2 text-center">الشغل حر 24 ساعة ✅</p></div>
 </div>
 </main>
@@ -66,7 +67,7 @@ let myPhone = localStorage.getItem("wassal_courier_phone") || "";
 let myName = localStorage.getItem("wassal_courier_name") || "";
 let myArea = localStorage.getItem("wassal_courier_area") || "";
 let myVehicle = localStorage.getItem("wassal_courier_vehicle") || "موتوسيكل";
-let activeId=null, allOrders=[], myStatus="pending", currentDebt=0, paidDebt=0;
+let activeId=null, allOrders=[], myStatus="pending", currentDebt=0, paidDebt=0, walletGiven=0;
 function showRegistered(){
   if(myPhone && myName){
     document.getElementById("registerBox").classList.add("hidden");
@@ -112,9 +113,8 @@ function checkStatus(){
   db.ref("wassal_blocked_couriers/"+safePhone(myPhone)).on("value", function(s){
     let b=s.val(); if(b && b.blocked){ document.getElementById("myStatus").textContent="⏸️ انت محظور حالياً، كلم المشرف"; }
   });
-  db.ref("wassal_debts/"+safePhone(myPhone)).on("value", function(s){
-    paidDebt=(s.val()&&s.val().paid)||0; updateDebtUI();
-  });
+  db.ref("wassal_debts/"+safePhone(myPhone)).on("value", function(s){ paidDebt=(s.val()&&s.val().paid)||0; updateDebtUI(); });
+  db.ref("wassal_wallet/"+safePhone(myPhone)).on("value", function(s){ walletGiven=(s.val()&&s.val().given)||0; updateDebtUI(); });
 }
 function getActiveOrders(){ return allOrders.filter(function(o){ return o.courierPhone===myPhone && (o.status==="accepted" || o.status==="picked_up"); }); }
 function updateDebtUI(){
@@ -123,6 +123,9 @@ function updateDebtUI(){
   let nowEl=document.getElementById("debtNow"); if(nowEl) nowEl.textContent=currentDebt;
   let bar=document.getElementById("debtBar"); if(bar){ let pct=Math.min(100, Math.round(currentDebt/200*100)); bar.style.width=pct+"%"; bar.className="h-3 rounded-full "+(currentDebt>=200?"bg-red-600":currentDebt>=150?"bg-orange-500":"bg-emerald-500"); }
   let msg=document.getElementById("debtMsg"); if(msg){ if(currentDebt>=200){ msg.textContent="⛔ وصلت 200 ج - لازم تدفع للمشرف قبل ما تكمل"; msg.className="text-xs font-bold mt-2 text-red-700"; } else if(currentDebt>=150){ msg.textContent="⚠️ قربت توصل 200 ج - ادفع قريب"; msg.className="text-xs font-bold mt-2 text-orange-700"; } else { msg.textContent="✅ انت تمام، مديونيتك قليلة"; msg.className="text-xs font-bold mt-2 text-emerald-700"; } }
+  let wg=document.getElementById("walletGiven"); if(wg) wg.textContent=walletGiven;
+  let wd=document.getElementById("walletDebt"); if(wd) wd.textContent=currentDebt;
+  let wl=document.getElementById("walletLeft"); if(wl) wl.textContent=(walletGiven - currentDebt);
 }
 function openCourierMap(id){
   let o = allOrders.find(function(x){ return x.id===id; }); if(!o) return;
@@ -168,18 +171,16 @@ db.ref("wassal_orders").on("value", function(s){
     box2.innerHTML="";
     mine.reverse().forEach(function(o){
       let d=document.createElement("div"); d.className="p-3 border rounded-xl "+(o.status==="done"?"bg-slate-50":"bg-white");
-      let buttonsHTML = "";
-      let extraHTML = "";
+      let buttonsHTML=""; let extraHTML="";
       if(o.status==="accepted"){
-        buttonsHTML = "<div class='flex gap-2 mt-2'><button onclick=\"openCourierMap('"+o.id+"')\" class='flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs'>🗺️ خريطة الاستلام</button><button onclick=\"setOrderStatus('"+o.id+"','picked_up')\" class='flex-1 py-2 rounded-xl bg-amber-400 font-bold text-xs'>تم الاستلام ✅</button></div>";
-        // الزيادة تظهر بس وانت لسه ما استلمتش، وآخرها 15
-        extraHTML = "<div class='flex gap-2 mt-2'><input id='extra_"+o.id+"' type='number' max='15' placeholder='اطلب زيادة - أقصى حاجة 15 ج' class='flex-1 px-2 py-1 border rounded-lg text-xs'><button onclick=\"askExtra('"+o.id+"')\" class='px-3 py-1 bg-orange-600 text-white rounded-lg text-xs font-bold'>اطلب زيادة (max 15)</button></div>";
+        buttonsHTML="<div class='flex gap-2 mt-2'><button onclick=\"openCourierMap('"+o.id+"')\" class='flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs'>🗺️ خريطة الاستلام</button><button onclick=\"setOrderStatus('"+o.id+"','picked_up')\" class='flex-1 py-2 rounded-xl bg-amber-400 font-bold text-xs'>تم الاستلام ✅</button></div>";
+        extraHTML="<div class='flex gap-2 mt-2'><input id='extra_"+o.id+"' type='number' max='15' placeholder='اطلب زيادة - أقصى حاجة 15 ج' class='flex-1 px-2 py-1 border rounded-lg text-xs'><button onclick=\"askExtra('"+o.id+"')\" class='px-3 py-1 bg-orange-600 text-white rounded-lg text-xs font-bold'>اطلب زيادة (max 15)</button></div>";
       } else if(o.status==="picked_up"){
-        buttonsHTML = "<div class='flex gap-2 mt-2'><button onclick=\"openCourierMap('"+o.id+"')\" class='flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs'>🗺️ خريطة التسليم</button><button onclick=\"setOrderStatus('"+o.id+"','done')\" class='flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs'>تم التسليم ✅</button></div>";
-        extraHTML = ""; // بعد الاستلام الزيادة تختفي خالص
+        buttonsHTML="<div class='flex gap-2 mt-2'><button onclick=\"openCourierMap('"+o.id+"')\" class='flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs'>🗺️ خريطة التسليم</button><button onclick=\"setOrderStatus('"+o.id+"','done')\" class='flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs'>تم التسليم ✅</button></div>";
+        extraHTML="";
       } else if(o.status==="done"){
-        buttonsHTML = "<div class='text-center py-2 text-emerald-700 font-bold text-xs'>✅ تم التسليم - خلاص</div>";
-        extraHTML = "";
+        buttonsHTML="<div class='text-center py-2 text-emerald-700 font-bold text-xs'>✅ تم التسليم - خلاص</div>";
+        extraHTML="";
       }
       let st=o.status==="accepted"?"تم القبول - روح استلم":o.status==="picked_up"?"تم الاستلام - روح سلم":"تم ✅";
       d.innerHTML="<b>"+esc(o.item)+"</b> - "+esc(st)+"<br><span class='text-xs'>العميل: "+esc(o.clientPhone)+" - هتاخد: "+o.total+" ج</span>"+buttonsHTML+extraHTML;
@@ -213,9 +214,8 @@ function askExtra(id){
   if(v>15) return alert("الزيادة آخرها 15 ج بس");
   db.ref("wassal_orders/"+id).update({deliveryExtra:v, extraStatus:"waiting"}); alert("تم ✅ بعت طلب زيادة "+v+" ج للعميل");
 }
-function renderChat(){ let o=allOrders.find(function(x){ return x.id===activeId; }); if(!o) return; let c=document.getElementById("chat"); c.innerHTML=""; let msgs=o.messages?Object.values(o.messages):[]; if(lastChatCount>0 && msgs.length>lastChatCount){ playSound(); showNotif("رسالة من العميل","افتح التطبيق"); } lastChatCount=msgs.length; msgs.forEach(function(m){ c.innerHTML+="<div class='mb-1 "+(m.sender==="courier"?"text-left":"text-right")+"'><span class='inline-block px-2 py-1 rounded-xl "+(m.sender==="courier"?"bg-orange-600 text-white":"bg-white border")+"'>"+esc(m.text)+"</span></div>"; }); c.scrollTop=c.scrollHeight; }
+function renderChat(){ let o=allOrders.find(function(x){ return x.id===activeId; }); if(!o) return; let c=document.getElementById("chat"); c.innerHTML=""; let msgs=o.messages?Object.values(o.messages):[]; if(lastChatCount>0 && msgs.length>lastChatCount){ playSound(); showNotif("رسالة من العميل","افتح التطبيق"); } lastChatCount=msgs.length; msgs.forEach(function(m){ c.innerHTML+="<div class='mb-1 "+(m.sender==="courier"?"text-left":"text-right")+"'><span class='inline-block px-2 py-1 rounded-xl "+(m.sender==="courier"?"bg-emerald-600 text-white":"bg-white border")+"'>"+esc(m.text)+"</span></div>"; }); c.scrollTop=c.scrollHeight; }
 document.getElementById("chatBtn").addEventListener("click", function(){ if(!activeId) return alert("اقبل أوردر الأول"); let t=document.getElementById("chatIn").value.trim(); if(!t) return; db.ref("wassal_orders/"+activeId+"/messages").push({sender:"courier", text:t}); document.getElementById("chatIn").value=""; });
-// محادثة المشرف
 function listenSupChat(){
   if(!myPhone) return;
   db.ref("wassal_supervisor_chats/"+safePhone(myPhone)+"/messages").on("value", function(s){
@@ -228,9 +228,8 @@ function listenSupChat(){
   });
 }
 document.getElementById("supChatBtn").addEventListener("click", function(){ if(!myPhone) return alert("سجل الأول"); let t=document.getElementById("supChatIn").value.trim(); if(!t) return; db.ref("wassal_supervisor_chats/"+safePhone(myPhone)+"/messages").push({sender:"courier", text:t, name:myName, time:Date.now()}); document.getElementById("supChatIn").value=""; });
-function showMyDebt(){ alert("مديونيتك دلوقتي: "+currentDebt+" ج من 200 ج\nدفعت قبل كده: "+paidDebt+" ج\nلو وصلت 200 ج لازم تدفع للمشرف"); }
 function showMyOrdersCount(){ let mine=allOrders.filter(function(o){ return o.courierPhone===myPhone; }); alert("عدد أوردراتك: "+mine.length+" - تم منهم: "+mine.filter(function(o){ return o.status==="done"; }).length+" - شغال دلوقتي: "+getActiveOrders().length+" من 1"); }
-function showAppInfoCourier(){ alert("وصل أي حاجة - مندوب\nاسمك: "+myName+"\nرقمك: "+myPhone+"\nمنطقتك: "+myArea+"\nمديونيتك: "+currentDebt+" / 200 ج\nالشغل حر 24 ساعة ✅"); }
+function showAppInfoCourier(){ alert("وصل أي حاجة - مندوب\nاسمك: "+myName+"\nرقمك: "+myPhone+"\nمنطقتك: "+myArea+"\nمديونيتك: "+currentDebt+" / 200 ج\nفلوسك عند المشرف: "+walletGiven+" ج\nالشغل حر 24 ساعة ✅"); }
 function refreshAllCourier(){ location.reload(); }
 let deferredPrompt=null; let installBtn=document.getElementById("installBtn");
 window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredPrompt=e; });
