@@ -61,7 +61,7 @@ let myPhone = safePhone(localStorage.getItem("wassal_courier_phone") || "");
 let myName = localStorage.getItem("wassal_courier_name") || "";
 let myArea = localStorage.getItem("wassal_courier_area") || "";
 let myVehicle = localStorage.getItem("wassal_courier_vehicle") || "موتوسيكل";
-let activeId=null, allOrders=[], myStatus="pending", currentDebt=0, paidDebt=0, walletGiven=0, totalDebtCounter=0;
+let activeId=null, allOrders=[], myStatus="pending", currentDebt=0, paidDebt=0, walletGiven=0, totalDebtCounter=0, grossDebt=0;
 function showRegistered(){
   if(myPhone && myName){
     document.getElementById("registerBox").classList.add("hidden");
@@ -118,13 +118,14 @@ function checkStatus(){
 }
 function getActiveOrders(){ return allOrders.filter(function(o){ return safePhone(o.courierPhone)===myPhone && (o.status==="accepted" || o.status==="picked_up"); }); }
 function updateDebtUI(){
-  currentDebt = Math.max(0, totalDebtCounter - paidDebt);
+  grossDebt = Math.max(0, totalDebtCounter - paidDebt);
+  currentDebt = Math.max(0, grossDebt - walletGiven);
   let nowEl=document.getElementById("debtNow"); if(nowEl) nowEl.textContent=currentDebt;
   let bar=document.getElementById("debtBar"); if(bar){ let pct=Math.min(100, Math.round(currentDebt/200*100)); bar.style.width=pct+"%"; bar.className="h-3 rounded-full "+(currentDebt>=200?"bg-red-600":currentDebt>=150?"bg-orange-500":"bg-emerald-500"); }
   let msg=document.getElementById("debtMsg"); if(msg){ if(currentDebt>=200){ msg.textContent="⛔ وصلت 200 ج - لازم تدفع للمشرف"; } else if(currentDebt>=150){ msg.textContent="⚠️ قربت توصل 200 ج"; } else { msg.textContent="✅ انت تمام"; } }
   let wg=document.getElementById("walletGiven"); if(wg) wg.textContent=walletGiven;
-  let wd=document.getElementById("walletDebt"); if(wd) wd.textContent=currentDebt;
-  let wl=document.getElementById("walletLeft"); if(wl) wl.textContent=(walletGiven - currentDebt);
+  let wd=document.getElementById("walletDebt"); if(wd) wd.textContent=grossDebt;
+  let wl=document.getElementById("walletLeft"); if(wl) wl.textContent=Math.max(0, walletGiven - grossDebt);
 }
 function openCourierMap(id){
   let o = allOrders.find(function(x){ return x.id===id; }); if(!o) return;
