@@ -16,7 +16,6 @@
 <main class="max-w-3xl mx-auto px-4 py-5 space-y-4">
 <button id="installBtn" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-extrabold">📲 ثبّت التطبيق على الشاشة</button>
 <button onclick="enableSound()" class="w-full py-2 rounded-xl bg-amber-400 font-bold text-sm">🔔 شغل صوت التنبيهات</button>
-
 <div id="registerBox" class="bg-white rounded-2xl border p-5 space-y-3">
 <h2 class="font-extrabold">👋 سجل كمندوب</h2>
 <input id="cName" placeholder="اسمك" class="w-full px-3 py-2 rounded-xl border text-sm">
@@ -26,17 +25,14 @@
 <button onclick="registerCourier()" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-extrabold">تم التسجيل ✅</button>
 <p id="regMsg" class="text-center text-sm font-bold text-emerald-700"></p>
 </div>
-
 <div id="welcomeBox" class="hidden space-y-4">
 <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center"><b id="welcomeName">أهلاً بيك</b><p class="text-xs">انت مسجل، ومش هنطلب منك بياناتك تاني ✅</p><p id="myStatus" class="text-xs font-bold mt-1"></p><p class="text-xs font-bold mt-1">تقدر تقبل أوردر واحد بس ✅</p><p id="activeCount" class="text-xs font-bold mt-1">معاك دلوقتي: 0 أوردر شغال</p></div>
-
 <div class="bg-white rounded-2xl border-2 border-amber-400 p-4">
 <div class="flex justify-between items-center"><h2 class="font-extrabold">💰 مديونيتي</h2><span class="text-xs font-bold bg-amber-100 px-2 py-1 rounded-full">الحد الأقصى: 200 ج</span></div>
 <p class="text-2xl font-extrabold mt-2"><span id="debtNow">0</span> ج <span class="text-sm text-slate-500">/ 200 ج</span></p>
 <div class="w-full h-3 bg-slate-200 rounded-full mt-2 overflow-hidden"><div id="debtBar" class="h-3 bg-emerald-500 rounded-full" style="width:0%"></div></div>
 <p id="debtMsg" class="text-xs font-bold mt-2 text-emerald-700">✅ انت تمام، مديونيتك قليلة</p>
 </div>
-
 <div class="bg-white rounded-2xl border-2 border-emerald-300 p-4">
 <h2 class="font-extrabold">💵 فلوسي اللي عند المشرف</h2>
 <p class="text-sm mt-1">المشرف مديلك: <b><span id="walletGiven">0</span> ج</b></p>
@@ -45,7 +41,6 @@
 <p class="text-[11px] text-slate-500 mt-1">كل ما تخلص أوردر، المديونية بتزيد والفاضل بيقل لوحده.</p>
 </div>
 </div>
-
 <div id="mainBox" class="hidden space-y-4">
 <div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">📦 الأوردرات المتاحة</h2><div id="orders" class="space-y-3 mt-3 text-sm"></div></div>
 <div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">أوردراتي</h2><div id="myOrders" class="space-y-3 mt-3 text-sm"></div></div>
@@ -118,7 +113,12 @@ function checkStatus(){
 }
 function getActiveOrders(){ return allOrders.filter(function(o){ return o.courierPhone===myPhone && (o.status==="accepted" || o.status==="picked_up"); }); }
 function updateDebtUI(){
-  let total=0; allOrders.forEach(function(o){ if(o.courierPhone===myPhone && o.status==="done"){ total+=(o.settlement&&o.settlement.debtAmount)||Math.round((o.deliveryFee||0)*0.2); } });
+  let total=0;
+  allOrders.forEach(function(o){
+    if(o.courierPhone===myPhone && o.status==="done"){
+      total += (o.settlement && o.settlement.debtAmount) || 0;
+    }
+  });
   currentDebt = Math.max(0, total - paidDebt);
   let nowEl=document.getElementById("debtNow"); if(nowEl) nowEl.textContent=currentDebt;
   let bar=document.getElementById("debtBar"); if(bar){ let pct=Math.min(100, Math.round(currentDebt/200*100)); bar.style.width=pct+"%"; bar.className="h-3 rounded-full "+(currentDebt>=200?"bg-red-600":currentDebt>=150?"bg-orange-500":"bg-emerald-500"); }
