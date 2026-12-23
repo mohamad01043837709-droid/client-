@@ -25,12 +25,32 @@
 <button onclick="registerCourier()" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-extrabold">تم التسجيل ✅</button>
 <p id="regMsg" class="text-center text-sm font-bold text-emerald-700"></p>
 </div>
-<div id="welcomeBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center"><b id="welcomeName">أهلاً بيك</b><p class="text-xs">انت مسجل، ومش هنطلب منك بياناتك تاني ✅</p><p id="myStatus" class="text-xs font-bold mt-1"></p><p class="text-xs font-bold mt-1">تقدر تقبل أوردر واحد بس ✅</p><p id="activeCount" class="text-xs font-bold mt-1">معاك دلوقتي: 0 أوردر شغال</p></div>
+
+<div id="welcomeBox" class="hidden space-y-4">
+<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center"><b id="welcomeName">أهلاً بيك</b><p class="text-xs">انت مسجل، ومش هنطلب منك بياناتك تاني ✅</p><p id="myStatus" class="text-xs font-bold mt-1"></p><p class="text-xs font-bold mt-1">تقدر تقبل أوردر واحد بس ✅</p><p id="activeCount" class="text-xs font-bold mt-1">معاك دلوقتي: 0 أوردر شغال</p></div>
+
+<!-- المديونية ظاهرة فوق خالص -->
+<div class="bg-white rounded-2xl border-2 border-amber-400 p-4">
+<div class="flex justify-between items-center"><h2 class="font-extrabold">💰 مديونيتي</h2><span class="text-xs font-bold bg-amber-100 px-2 py-1 rounded-full">الحد الأقصى: 200 ج</span></div>
+<p class="text-2xl font-extrabold mt-2"><span id="debtNow">0</span> ج <span class="text-sm text-slate-500">/ 200 ج</span></p>
+<div class="w-full h-3 bg-slate-200 rounded-full mt-2 overflow-hidden"><div id="debtBar" class="h-3 bg-red-500 rounded-full" style="width:0%"></div></div>
+<p id="debtMsg" class="text-xs font-bold mt-2 text-emerald-700">✅ انت تمام، مديونيتك قليلة</p>
+<p class="text-[11px] text-slate-500 mt-1">كل أوردر بتخلصه بيتخصم منه 20% للمشرف، وبتتجمع هنا. لما توصل 200 ج لازم تدفع للمشرف.</p>
+<button onclick="showMyDebt()" class="w-full mt-2 py-2 rounded-xl bg-amber-400 font-bold text-sm">عرض تفاصيل المديونية</button>
+</div>
+</div>
+
 <div id="mainBox" class="hidden space-y-4">
 <div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">📦 الأوردرات المتاحة</h2><div id="orders" class="space-y-3 mt-3 text-sm"></div></div>
 <div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">أوردراتي</h2><div id="myOrders" class="space-y-3 mt-3 text-sm"></div></div>
-<div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">محادثة العميل</h2><div id="chat" class="h-32 overflow-y-auto bg-slate-50 border rounded-xl p-3 my-2 text-xs">اقبل أوردر الأول</div><div class="flex gap-2"><input id="chatIn" placeholder="اكتب للعميل..." class="flex-1 px-3 py-2 rounded-xl border text-sm"><button id="chatBtn" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-bold">إرسال</button></div></div>
-<div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">أدواتي</h2><div class="flex flex-wrap gap-2 mt-3"><button onclick="showMyDebt()" class="px-3 py-2 bg-amber-100 rounded-xl text-xs font-bold">💰 مديونيتي</button><button onclick="showMyOrdersCount()" class="px-3 py-2 bg-blue-100 rounded-xl text-xs font-bold">📦 أوردراتي</button><button onclick="showAppInfoCourier()" class="px-3 py-2 bg-white border rounded-xl text-xs font-bold">ℹ️ معلومات</button><button onclick="refreshAllCourier()" class="px-3 py-2 bg-white border rounded-xl text-xs font-bold">🔄 ريفريش</button></div><p class="text-xs text-slate-500 mt-2 text-center">الشغل حر 24 ساعة ✅</p></div>
+
+<!-- محادثة العميل -->
+<div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">💬 محادثة العميل</h2><p id="chatOrderInfo" class="text-xs text-slate-500">اقبل أوردر ودوس عليه عشان تكلم عميله</p><div id="chat" class="h-32 overflow-y-auto bg-slate-50 border rounded-xl p-3 my-2 text-xs">اقبل أوردر الأول</div><div class="flex gap-2"><input id="chatIn" placeholder="اكتب للعميل..." class="flex-1 px-3 py-2 rounded-xl border text-sm"><button id="chatBtn" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-bold">إرسال</button></div></div>
+
+<!-- محادثة المشرف -->
+<div class="bg-white rounded-2xl border-2 border-blue-300 p-5"><h2 class="font-extrabold">👨‍💼 محادثة المشرف</h2><p class="text-xs text-slate-500">كلم المشرف في أي مشكلة، مديونية، حظر، أي حاجة</p><div id="supChat" class="h-32 overflow-y-auto bg-blue-50 border rounded-xl p-3 my-2 text-xs">اكتب للمشرف هنا...</div><div class="flex gap-2"><input id="supChatIn" placeholder="اكتب للمشرف..." class="flex-1 px-3 py-2 rounded-xl border text-sm"><button id="supChatBtn" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">إرسال للمشرف</button></div></div>
+
+<div class="bg-white rounded-2xl border p-5"><h2 class="font-extrabold">أدواتي</h2><div class="flex flex-wrap gap-2 mt-3"><button onclick="showMyOrdersCount()" class="px-3 py-2 bg-blue-100 rounded-xl text-xs font-bold">📦 أوردراتي</button><button onclick="showAppInfoCourier()" class="px-3 py-2 bg-white border rounded-xl text-xs font-bold">ℹ️ معلومات</button><button onclick="refreshAllCourier()" class="px-3 py-2 bg-white border rounded-xl text-xs font-bold">🔄 ريفريش</button></div><p class="text-xs text-slate-500 mt-2 text-center">الشغل حر 24 ساعة ✅</p></div>
 </div>
 </main>
 <script>
@@ -38,7 +58,7 @@ firebase.initializeApp({apiKey:"AIzaSyCQcnlOxguN-gEWY9Wf_Mr5GDjKFbqDsHg",authDom
 const db = firebase.database();
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function safePhone(p){ return String(p||"").replace(/[^0-9+]/g,"").slice(0,15); }
-let soundOn=false, lastOrderCount=0, lastChatCount=0;
+let soundOn=false, lastOrderCount=0, lastChatCount=0, lastSupChatCount=0;
 function playSound(){ if(!soundOn) return; try{ let a=new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg"); a.play().catch(function(){}); }catch(e){} try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){} }
 function showNotif(t,b){ try{ if("Notification" in window && Notification.permission==="granted" && document.hidden){ new Notification(t,{body:b}); } }catch(e){} }
 function enableSound(){ soundOn=true; try{ if("Notification" in window && Notification.permission!=="granted"){ Notification.requestPermission(); } }catch(e){} playSound(); alert("تم ✅ الصوت اشتغل"); }
@@ -46,7 +66,7 @@ let myPhone = localStorage.getItem("wassal_courier_phone") || "";
 let myName = localStorage.getItem("wassal_courier_name") || "";
 let myArea = localStorage.getItem("wassal_courier_area") || "";
 let myVehicle = localStorage.getItem("wassal_courier_vehicle") || "موتوسيكل";
-let activeId=null, allOrders=[], myStatus="pending";
+let activeId=null, allOrders=[], myStatus="pending", currentDebt=0, paidDebt=0;
 function showRegistered(){
   if(myPhone && myName){
     document.getElementById("registerBox").classList.add("hidden");
@@ -57,7 +77,7 @@ function showRegistered(){
     document.getElementById("cPhone").value = myPhone;
     document.getElementById("cArea").value = myArea;
     document.getElementById("cVehicle").value = myVehicle;
-    checkStatus();
+    checkStatus(); listenSupChat(); updateDebtUI();
   }
 }
 showRegistered();
@@ -92,43 +112,36 @@ function checkStatus(){
   db.ref("wassal_blocked_couriers/"+safePhone(myPhone)).on("value", function(s){
     let b=s.val(); if(b && b.blocked){ document.getElementById("myStatus").textContent="⏸️ انت محظور حالياً، كلم المشرف"; }
   });
+  db.ref("wassal_debts/"+safePhone(myPhone)).on("value", function(s){
+    paidDebt=(s.val()&&s.val().paid)||0; updateDebtUI();
+  });
 }
 function getActiveOrders(){ return allOrders.filter(function(o){ return o.courierPhone===myPhone && (o.status==="accepted" || o.status==="picked_up"); }); }
-
-// === الماب الصح: مرحلتين ===
+function updateDebtUI(){
+  let total=0; allOrders.forEach(function(o){ if(o.courierPhone===myPhone && o.status==="done"){ total+=(o.settlement&&o.settlement.debtAmount)||Math.round((o.deliveryFee||0)*0.2); } });
+  currentDebt = Math.max(0, total - paidDebt);
+  let nowEl=document.getElementById("debtNow"); if(nowEl) nowEl.textContent=currentDebt;
+  let bar=document.getElementById("debtBar"); if(bar){ let pct=Math.min(100, Math.round(currentDebt/200*100)); bar.style.width=pct+"%"; bar.className="h-3 rounded-full "+(currentDebt>=200?"bg-red-600":currentDebt>=150?"bg-orange-500":"bg-emerald-500"); }
+  let msg=document.getElementById("debtMsg"); if(msg){ if(currentDebt>=200){ msg.textContent="⛔ وصلت 200 ج - لازم تدفع للمشرف قبل ما تكمل"; msg.className="text-xs font-bold mt-2 text-red-700"; } else if(currentDebt>=150){ msg.textContent="⚠️ قربت توصل 200 ج - ادفع قريب"; msg.className="text-xs font-bold mt-2 text-orange-700"; } else { msg.textContent="✅ انت تمام، مديونيتك قليلة"; msg.className="text-xs font-bold mt-2 text-emerald-700"; } }
+}
 function openCourierMap(id){
   let o = allOrders.find(function(x){ return x.id===id; }); if(!o) return;
   let pickupAddr = (o.pickup?o.pickup.address:"") || ((o.pickup?o.pickup.building:"")+" "+(o.pickup?o.pickup.street:""));
   let dropAddr = (o.dropoff?o.dropoff.address:"") || ((o.dropoff?o.dropoff.building:"")+" "+(o.dropoff?o.dropoff.street:""));
-  // لو لسه ما استلمش: من مكان المندوب -> لمكان الاستلام
-  // لو استلم خلاص: من مكان الاستلام -> لمكان التسليم
   if(o.status==="accepted"){
     if(navigator.geolocation){
       navigator.geolocation.getCurrentPosition(function(pos){
-        let link="https://www.google.com/maps/dir/?api=1&origin="+pos.coords.latitude+","+pos.coords.longitude+"&destination="+encodeURIComponent(pickupAddr+", القاهرة")+"&travelmode=driving";
-        window.open(link,"_blank");
-      }, function(){
-        let link="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(pickupAddr+", القاهرة")+"&travelmode=driving";
-        window.open(link,"_blank");
-      }, {timeout:5000});
-    } else {
-      window.open("https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(pickupAddr+", القاهرة"),"_blank");
-    }
+        window.open("https://www.google.com/maps/dir/?api=1&origin="+pos.coords.latitude+","+pos.coords.longitude+"&destination="+encodeURIComponent(pickupAddr+", القاهرة")+"&travelmode=driving","_blank");
+      }, function(){ window.open("https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(pickupAddr+", القاهرة"),"_blank"); }, {timeout:5000});
+    } else { window.open("https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(pickupAddr+", القاهرة"),"_blank"); }
   } else if(o.status==="picked_up"){
     if(navigator.geolocation){
       navigator.geolocation.getCurrentPosition(function(pos){
-        let link="https://www.google.com/maps/dir/?api=1&origin="+pos.coords.latitude+","+pos.coords.longitude+"&destination="+encodeURIComponent(dropAddr+", القاهرة")+"&travelmode=driving";
-        window.open(link,"_blank");
-      }, function(){
-        let link="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(pickupAddr+", القاهرة")+"&destination="+encodeURIComponent(dropAddr+", القاهرة")+"&travelmode=driving";
-        window.open(link,"_blank");
-      }, {timeout:5000});
-    } else {
-      window.open("https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(pickupAddr+", القاهرة")+"&destination="+encodeURIComponent(dropAddr+", القاهرة"),"_blank");
-    }
+        window.open("https://www.google.com/maps/dir/?api=1&origin="+pos.coords.latitude+","+pos.coords.longitude+"&destination="+encodeURIComponent(dropAddr+", القاهرة")+"&travelmode=driving","_blank");
+      }, function(){ window.open("https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(pickupAddr+", القاهرة")+"&destination="+encodeURIComponent(dropAddr+", القاهرة"),"_blank"); }, {timeout:5000});
+    } else { window.open("https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(pickupAddr+", القاهرة")+"&destination="+encodeURIComponent(dropAddr+", القاهرة"),"_blank"); }
   }
 }
-
 db.ref("wassal_orders").on("value", function(s){
   let all=Object.values(s.val()||{}); allOrders=all;
   let avail=all.filter(function(o){ return o.status==="pending"; });
@@ -136,6 +149,7 @@ db.ref("wassal_orders").on("value", function(s){
   lastOrderCount=avail.length;
   let active = getActiveOrders();
   let ac=document.getElementById("activeCount"); if(ac) ac.textContent="معاك دلوقتي: "+active.length+" أوردر شغال من 1";
+  updateDebtUI();
   let box=document.getElementById("orders");
   if(!avail.length){ box.innerHTML="<div class='text-center text-slate-400 text-xs py-4'>مفيش أوردرات متاحة دلوقتي</div>"; }
   else{
@@ -155,19 +169,21 @@ db.ref("wassal_orders").on("value", function(s){
     mine.reverse().forEach(function(o){
       let d=document.createElement("div"); d.className="p-3 border rounded-xl "+(o.status==="done"?"bg-slate-50":"bg-white");
       let buttonsHTML = "";
+      let extraHTML = "";
       if(o.status==="accepted"){
-        // المرحلة 1: لسه ما استلمش - خريطة الاستلام + تم الاستلام بس
         buttonsHTML = "<div class='flex gap-2 mt-2'><button onclick=\"openCourierMap('"+o.id+"')\" class='flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs'>🗺️ خريطة الاستلام</button><button onclick=\"setOrderStatus('"+o.id+"','picked_up')\" class='flex-1 py-2 rounded-xl bg-amber-400 font-bold text-xs'>تم الاستلام ✅</button></div>";
+        // الزيادة تظهر بس وانت لسه ما استلمتش، وآخرها 15
+        extraHTML = "<div class='flex gap-2 mt-2'><input id='extra_"+o.id+"' type='number' max='15' placeholder='اطلب زيادة - أقصى حاجة 15 ج' class='flex-1 px-2 py-1 border rounded-lg text-xs'><button onclick=\"askExtra('"+o.id+"')\" class='px-3 py-1 bg-orange-600 text-white rounded-lg text-xs font-bold'>اطلب زيادة (max 15)</button></div>";
       } else if(o.status==="picked_up"){
-        // المرحلة 2: استلم خلاص - خريطة التسليم + تم التسليم بس - مفيش استلام تاني
         buttonsHTML = "<div class='flex gap-2 mt-2'><button onclick=\"openCourierMap('"+o.id+"')\" class='flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs'>🗺️ خريطة التسليم</button><button onclick=\"setOrderStatus('"+o.id+"','done')\" class='flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs'>تم التسليم ✅</button></div>";
+        extraHTML = ""; // بعد الاستلام الزيادة تختفي خالص
       } else if(o.status==="done"){
-        // خلاص - مفيش زراير خالص
         buttonsHTML = "<div class='text-center py-2 text-emerald-700 font-bold text-xs'>✅ تم التسليم - خلاص</div>";
+        extraHTML = "";
       }
       let st=o.status==="accepted"?"تم القبول - روح استلم":o.status==="picked_up"?"تم الاستلام - روح سلم":"تم ✅";
-      d.innerHTML="<b>"+esc(o.item)+"</b> - "+esc(st)+"<br><span class='text-xs'>العميل: "+esc(o.clientPhone)+" - هتاخد: "+o.total+" ج</span>"+buttonsHTML+"<div class='flex gap-2 mt-2'><input id='extra_"+o.id+"' type='number' placeholder='اطلب زيادة كام؟' class='flex-1 px-2 py-1 border rounded-lg text-xs'><button onclick=\"askExtra('"+o.id+"')\" class='px-3 py-1 bg-orange-600 text-white rounded-lg text-xs font-bold'>اطلب زيادة</button></div>";
-      d.onclick=function(){ activeId=o.id; renderChat(); };
+      d.innerHTML="<b>"+esc(o.item)+"</b> - "+esc(st)+"<br><span class='text-xs'>العميل: "+esc(o.clientPhone)+" - هتاخد: "+o.total+" ج</span>"+buttonsHTML+extraHTML;
+      d.onclick=function(){ activeId=o.id; renderChat(); document.getElementById("chatOrderInfo").textContent="بتكلم عميل أوردر: "+o.item; };
       box2.appendChild(d);
     });
   }
@@ -175,13 +191,13 @@ db.ref("wassal_orders").on("value", function(s){
 });
 function acceptOrder(id){
   if(myStatus!=="approved") return alert("لسه المشرف مقبلكش، استنى القبول الأول");
+  if(currentDebt>=200) return alert("⛔ مديونيتك وصلت 200 ج، ادفع للمشرف الأول");
   let active = getActiveOrders();
   if(active.length >= 1) return alert("معاك أوردر شغال خلاص، خلصه الأول وبعدين اقبل غيره");
   db.ref("wassal_orders/"+id).update({status:"accepted", courierPhone:myPhone, courierName:myName});
   activeId=id; alert("تم ✅ قبلت الأوردر");
 }
 function setOrderStatus(id,st){
-  // حماية: لو الأوردر خلصان، مينفعش يرجع استلام تاني
   let o = allOrders.find(function(x){ return x.id===id; });
   if(o && o.status==="done") return;
   if(o && o.status==="picked_up" && st==="picked_up") return;
@@ -189,12 +205,32 @@ function setOrderStatus(id,st){
   db.ref("wassal_orders/"+id).update({status:st});
   if(st==="done"){ db.ref("wassal_orders/"+id).once("value").then(function(s){ let ord=s.val(); if(ord && ord.deliveryFee){ db.ref("wassal_orders/"+id+"/settlement").set({ratePerKm:8, debtRate:0.2, debtAmount:Math.round(ord.deliveryFee*0.2), courierNet:Math.round(ord.deliveryFee*0.8)}); } }); }
 }
-function askExtra(id){ let v=parseFloat(document.getElementById("extra_"+id).value)||0; if(!v) return alert("اكتب الزيادة كام"); db.ref("wassal_orders/"+id).update({deliveryExtra:v, extraStatus:"waiting"}); alert("تم ✅ بعت طلب زيادة للعميل"); }
+function askExtra(id){
+  let o = allOrders.find(function(x){ return x.id===id; });
+  if(!o || o.status!=="accepted") return alert("مينفعش تطلب زيادة بعد الاستلام");
+  let v=parseFloat(document.getElementById("extra_"+id).value)||0;
+  if(!v) return alert("اكتب الزيادة كام");
+  if(v>15) return alert("الزيادة آخرها 15 ج بس");
+  db.ref("wassal_orders/"+id).update({deliveryExtra:v, extraStatus:"waiting"}); alert("تم ✅ بعت طلب زيادة "+v+" ج للعميل");
+}
 function renderChat(){ let o=allOrders.find(function(x){ return x.id===activeId; }); if(!o) return; let c=document.getElementById("chat"); c.innerHTML=""; let msgs=o.messages?Object.values(o.messages):[]; if(lastChatCount>0 && msgs.length>lastChatCount){ playSound(); showNotif("رسالة من العميل","افتح التطبيق"); } lastChatCount=msgs.length; msgs.forEach(function(m){ c.innerHTML+="<div class='mb-1 "+(m.sender==="courier"?"text-left":"text-right")+"'><span class='inline-block px-2 py-1 rounded-xl "+(m.sender==="courier"?"bg-orange-600 text-white":"bg-white border")+"'>"+esc(m.text)+"</span></div>"; }); c.scrollTop=c.scrollHeight; }
 document.getElementById("chatBtn").addEventListener("click", function(){ if(!activeId) return alert("اقبل أوردر الأول"); let t=document.getElementById("chatIn").value.trim(); if(!t) return; db.ref("wassal_orders/"+activeId+"/messages").push({sender:"courier", text:t}); document.getElementById("chatIn").value=""; });
-function showMyDebt(){ if(!myPhone) return; db.ref("wassal_debts/"+safePhone(myPhone)).once("value").then(function(s){ let paid=(s.val()&&s.val().paid)||0; let total=0; allOrders.forEach(function(o){ if(o.courierPhone===myPhone && o.status==="done"){ total+=(o.settlement&&o.settlement.debtAmount)||Math.round((o.deliveryFee||0)*0.2); } }); alert("مديونيتك: "+(total-paid)+" ج - دفعت: "+paid+" ج"); }); }
+// محادثة المشرف
+function listenSupChat(){
+  if(!myPhone) return;
+  db.ref("wassal_supervisor_chats/"+safePhone(myPhone)+"/messages").on("value", function(s){
+    let msgs=Object.values(s.val()||{}); let c=document.getElementById("supChat"); if(!c) return; c.innerHTML="";
+    if(lastSupChatCount>0 && msgs.length>lastSupChatCount){ playSound(); showNotif("رسالة من المشرف","افتح التطبيق"); }
+    lastSupChatCount=msgs.length;
+    if(!msgs.length){ c.innerHTML="اكتب للمشرف هنا..."; return; }
+    msgs.forEach(function(m){ c.innerHTML+="<div class='mb-1 "+(m.sender==="courier"?"text-left":"text-right")+"'><span class='inline-block px-2 py-1 rounded-xl "+(m.sender==="courier"?"bg-blue-600 text-white":"bg-white border")+"'>"+esc(m.text)+"</span></div>"; });
+    c.scrollTop=c.scrollHeight;
+  });
+}
+document.getElementById("supChatBtn").addEventListener("click", function(){ if(!myPhone) return alert("سجل الأول"); let t=document.getElementById("supChatIn").value.trim(); if(!t) return; db.ref("wassal_supervisor_chats/"+safePhone(myPhone)+"/messages").push({sender:"courier", text:t, name:myName, time:Date.now()}); document.getElementById("supChatIn").value=""; });
+function showMyDebt(){ alert("مديونيتك دلوقتي: "+currentDebt+" ج من 200 ج\nدفعت قبل كده: "+paidDebt+" ج\nلو وصلت 200 ج لازم تدفع للمشرف"); }
 function showMyOrdersCount(){ let mine=allOrders.filter(function(o){ return o.courierPhone===myPhone; }); alert("عدد أوردراتك: "+mine.length+" - تم منهم: "+mine.filter(function(o){ return o.status==="done"; }).length+" - شغال دلوقتي: "+getActiveOrders().length+" من 1"); }
-function showAppInfoCourier(){ alert("وصل أي حاجة - مندوب\nاسمك: "+myName+"\nرقمك: "+myPhone+"\nمنطقتك: "+myArea+"\nالشغل حر 24 ساعة ✅"); }
+function showAppInfoCourier(){ alert("وصل أي حاجة - مندوب\nاسمك: "+myName+"\nرقمك: "+myPhone+"\nمنطقتك: "+myArea+"\nمديونيتك: "+currentDebt+" / 200 ج\nالشغل حر 24 ساعة ✅"); }
 function refreshAllCourier(){ location.reload(); }
 let deferredPrompt=null; let installBtn=document.getElementById("installBtn");
 window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredPrompt=e; });
