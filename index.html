@@ -58,7 +58,7 @@ let soundOn=false, lastOrderCount=0, lastChatCount=0, lastSupChatCount=0;
 function playSound(){ if(!soundOn) return; try{ let a=new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg"); a.play().catch(function(){}); }catch(e){} try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){} }
 function showNotif(t,b){ try{ if("Notification" in window && Notification.permission==="granted" && document.hidden){ new Notification(t,{body:b}); } }catch(e){} }
 function enableSound(){ soundOn=true; try{ if("Notification" in window && Notification.permission!=="granted"){ Notification.requestPermission(); } }catch(e){} playSound(); alert("تم ✅ الصوت اشتغل"); }
-let myPhone = localStorage.getItem("wassal_courier_phone") || "";
+let myPhone = safePhone(localStorage.getItem("wassal_courier_phone") || "");
 let myName = localStorage.getItem("wassal_courier_name") || "";
 let myArea = localStorage.getItem("wassal_courier_area") || "";
 let myVehicle = localStorage.getItem("wassal_courier_vehicle") || "موتوسيكل";
@@ -79,7 +79,7 @@ function showRegistered(){
 showRegistered();
 function registerCourier(){
   let n=document.getElementById("cName").value.trim();
-  let p=document.getElementById("cPhone").value.trim();
+  let p=safePhone(document.getElementById("cPhone").value.trim());
   let a=document.getElementById("cArea").value.trim();
   let v=document.getElementById("cVehicle").value;
   if(n.length<2) return alert("اكتب اسمك");
@@ -111,12 +111,12 @@ function checkStatus(){
   db.ref("wassal_debts/"+safePhone(myPhone)).on("value", function(s){ paidDebt=(s.val()&&s.val().paid)||0; updateDebtUI(); });
   db.ref("wassal_wallet/"+safePhone(myPhone)).on("value", function(s){ walletGiven=(s.val()&&s.val().given)||0; updateDebtUI(); });
 }
-function getActiveOrders(){ return allOrders.filter(function(o){ return o.courierPhone===myPhone && (o.status==="accepted" || o.status==="picked_up"); }); }
+function getActiveOrders(){ return allOrders.filter(function(o){ return safePhone(o.courierPhone)===myPhone && (o.status==="accepted" || o.status==="picked_up"); }); }
 function updateDebtUI(){
   let total=0;
   allOrders.forEach(function(o){
-    if(o.courierPhone===myPhone && o.status==="done"){
-      total += (o.settlement && o.settlement.debtAmount) || 0;
+    if(safePhone(o.courierPhone)===myPhone && o.status==="done"){
+      total += (o.settlement && o.settlement.debtAmount) || Math.round((parseFloat(o.deliveryFee)||0)*0.2);
     }
   });
   currentDebt = Math.max(0, total - paidDebt);
@@ -164,7 +164,7 @@ db.ref("wassal_orders").on("value", function(s){
       box.appendChild(d);
     });
   }
-  let mine=all.filter(function(o){ return o.courierPhone===myPhone; });
+  let mine=all.filter(function(o){ return safePhone(o.courierPhone)===myPhone; });
   let box2=document.getElementById("myOrders");
   if(!mine.length){ box2.innerHTML="<div class='text-center text-slate-400 text-xs py-4'>لسه مقبلتش أوردرات</div>"; }
   else{
@@ -195,7 +195,7 @@ function acceptOrder(id){
   if(currentDebt>=200) return alert("⛔ مديونيتك وصلت 200 ج، ادفع للمشرف الأول");
   let active = getActiveOrders();
   if(active.length >= 1) return alert("معاك أوردر شغال خلاص، خلصه الأول وبعدين اقبل غيره");
-  db.ref("wassal_orders/"+id).update({status:"accepted", courierPhone:myPhone, courierName:myName});
+  db.ref("wassal_orders/"+id).update({status:"accepted", courierPhone:safePhone(myPhone), courierName:myName});
   activeId=id; alert("تم ✅ قبلت الأوردر");
 }
 function setOrderStatus(id,st){
@@ -203,8 +203,13 @@ function setOrderStatus(id,st){
   if(o && o.status==="done") return;
   if(o && o.status==="picked_up" && st==="picked_up") return;
   if(o && o.status==="accepted" && st==="done") return alert("لازم تدوس تم الاستلام الأول");
-  db.ref("wassal_orders/"+id).update({status:st});
-  if(st==="done"){ db.ref("wassal_orders/"+id).once("value").then(function(s){ let ord=s.val(); if(ord && ord.deliveryFee){ db.ref("wassal_orders/"+id+"/settlement").set({ratePerKm:8, debtRate:0.2, debtAmount:Math.round(ord.deliveryFee*0.2), courierNet:Math.round(ord.deliveryFee*0.8)}); } }); }
+  if(st==="done"){
+    let fee = parseFloat(o.deliveryFee)||0;
+    let debtAmt = Math.round(fee*0.2);
+    db.ref("wassal_orders/"+id).update({status:"done", settlement:{ratePerKm:8, debtRate:0.2, debtAmount:debtAmt, courierNet:Math.round(fee*0.8)}});
+  } else {
+    db.ref("wassal_orders/"+id).update({status:st});
+  }
 }
 function askExtra(id){
   let o = allOrders.find(function(x){ return x.id===id; });
@@ -228,7 +233,7 @@ function listenSupChat(){
   });
 }
 document.getElementById("supChatBtn").addEventListener("click", function(){ if(!myPhone) return alert("سجل الأول"); let t=document.getElementById("supChatIn").value.trim(); if(!t) return; db.ref("wassal_supervisor_chats/"+safePhone(myPhone)+"/messages").push({sender:"courier", text:t, name:myName, time:Date.now()}); document.getElementById("supChatIn").value=""; });
-function showMyOrdersCount(){ let mine=allOrders.filter(function(o){ return o.courierPhone===myPhone; }); alert("عدد أوردراتك: "+mine.length+" - تم منهم: "+mine.filter(function(o){ return o.status==="done"; }).length+" - شغال دلوقتي: "+getActiveOrders().length+" من 1"); }
+function showMyOrdersCount(){ let mine=allOrders.filter(function(o){ return safePhone(o.courierPhone)===myPhone; }); alert("عدد أوردراتك: "+mine.length+" - تم منهم: "+mine.filter(function(o){ return o.status==="done"; }).length+" - شغال دلوقتي: "+getActiveOrders().length+" من 1"); }
 function showAppInfoCourier(){ alert("وصل أي حاجة - مندوب\nاسمك: "+myName+"\nرقمك: "+myPhone+"\nمنطقتك: "+myArea+"\nمديونيتك: "+currentDebt+" / 200 ج\nفلوسك عند المشرف: "+walletGiven+" ج\nالشغل حر 24 ساعة ✅"); }
 function refreshAllCourier(){ location.reload(); }
 let deferredPrompt=null; let installBtn=document.getElementById("installBtn");
