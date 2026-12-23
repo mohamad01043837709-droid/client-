@@ -1,190 +1,20 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>وصل أي حاجة - مندوب</title>
-  <meta name="theme-color" content="#0f766e">
-  <link rel="manifest" href='data:application/manifest+json,{"name":"وصل أي حاجة - مندوب","short_name":"مندوب وصل","display":"standalone","start_url":".","background_color":"#f4f6f9","theme_color":"#0f766e","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/2972/2972180.png","sizes":"192x192","type":"image/png"},{"src":"https://cdn-icons-png.flaticon.com/512/2972/2972180.png","sizes":"512x512","type":"image/png"}]}'>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <style>*{font-family:"Cairo",sans-serif}</style>
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-  <script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({ appId: "db132c6e-9e55-478a-aa6b-f26ca8f25efc" });
-    try{ await OneSignal.User.addTag("role", "courier"); }catch(e){}
-  });
-  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وصل أي حاجة - مندوب</title>
+<meta name="theme-color" content="#0f766e">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>*{font-family:"Cairo",sans-serif}</style>
 </head>
 <body class="bg-[#f4f6f9]">
-<header class="bg-white border-b">
-  <div class="max-w-3xl mx-auto px-4 py-3 flex justify-between items-center">
-    <div class="flex gap-2 items-center">
-      <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center font-extrabold">و</div>
-      <div>
-        <h1 class="font-extrabold">وصل أي حاجة</h1>
-        <p class="text-[11px] text-slate-500">تطبيق المندوب</p>
-      </div>
-    </div>
-    <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800">مندوب</span>
-  </div>
-</header>
+<header class="bg-white border-b"><div class="max-w-3xl mx-auto px-4 py-3 flex justify-between items-center"><div class="flex gap-2 items-center"><div class="w-10 h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center font-extrabold">و</div><div><h1 class="font-extrabold">وصل أي حاجة</h1><p class="text-[11px] text-slate-500">تطبيق المندوب</p></div></div><span class="text-xs font-bold px-3 py-1 rounded-full bg-orange-50 text-orange-800">مندوب</span></div></header>
 <main class="max-w-3xl mx-auto px-4 py-5 space-y-4">
-  <button id="installBtn" class="hidden w-full py-3 rounded-2xl bg-slate-900 text-white font-extrabold">📲 ثبّت التطبيق على الشاشة</button>
-  <div id="blockedBox" class="hidden bg-white rounded-2xl border border-red-500 p-5 space-y-3 text-center">
-    <h2 class="font-extrabold text-red-600 text-xl">⏸️ انت موقوف دلوقتي</h2>
-    <p class="text-sm">كلم المشرف واتساب: <b>01043837709</b></p>
-    <a href="https://wa.me/201043837709" target="_blank" class="block py-3 rounded-xl bg-emerald-600 text-white font-bold">💬 واتساب المشرف</a>
-  </div>
-  <div id="joinBox" class="bg-white rounded-2xl border p-5 space-y-3">
-    <h2 class="font-extrabold">🚀 انضم لفريق العمل</h2>
-    <input id="jName" placeholder="اسمك" class="w-full px-3 py-2 rounded-xl border text-sm">
-    <input id="jPhone" placeholder="رقم موبايلك 01xxxxxxxxx" class="w-full px-3 py-2 rounded-xl border text-sm">
-    <input id="jArea" placeholder="منطقتك" class="w-full px-3 py-2 rounded-xl border text-sm">
-    <input id="jVehicle" placeholder="معاك ايه؟ موتوسيكل / عجلة / عربية" class="w-full px-3 py-2 rounded-xl border text-sm">
-    <label class="flex gap-2 text-sm font-bold items-center"><input id="jCash" type="checkbox" checked> معايا فودافون كاش</label>
-    <button id="joinBtn" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-extrabold">ابعت طلب انضمام للمشرف ✅</button>
-    <p id="joinMsg" class="text-center text-sm font-bold text-emerald-700"></p>
-  </div>
-  <div id="waitingBox" class="hidden bg-white rounded-2xl border p-5 space-y-3">
-    <h2 class="font-extrabold">⏳ طلبك اتبعت للمشرف</h2>
-    <p class="text-sm">اسمك: <b id="wName"></b><br>رقمك: <b id="wPhone"></b><br>الحالة: <b class="text-amber-600">مستني المشرف يقبلك...</b></p>
-    <div id="joinChat" class="h-40 overflow-y-auto bg-slate-50 border rounded-xl p-3 text-xs"></div>
-    <div class="flex gap-2">
-      <input id="joinChatIn" placeholder="اكتب للمشرف..." class="flex-1 px-3 py-2 rounded-xl border text-sm">
-      <button id="joinChatBtn" class="px-4 py-2 rounded-xl bg-teal-700 text-white font-bold">إرسال</button>
-    </div>
-    <button onclick="enableSound()" class="w-full py-2 rounded-xl bg-amber-400 font-bold text-sm">🔔 شغل صوت التنبيهات</button>
-  </div>
-  <div id="rejectedBox" class="hidden bg-white rounded-2xl border p-5 space-y-3 text-center">
-    <h2 class="font-extrabold text-red-600">❌ طلبك اترفض</h2>
-    <p class="text-sm">كلم المشرف واتساب: <b>01043837709</b></p>
-    <button onclick="retryJoin()" class="w-full py-2 rounded-xl bg-white border font-bold">ابعت طلب تاني</button>
-  </div>
-  <div id="mainApp" class="hidden space-y-4">
-    <div class="bg-teal-50 border border-teal-200 rounded-2xl p-4">
-      <div class="flex justify-between items-center">
-        <b id="welcomeTxt">أهلاً بيك</b>
-        <span class="text-xs bg-emerald-600 text-white px-2 py-1 rounded-full">✅ مقبول في الفريق</span>
-      </div>
-      <button onclick="enableSound()" class="w-full mt-2 py-2 rounded-xl bg-amber-400 font-bold text-sm">🔔 شغل صوت التنبيهات</button>
-    </div>
-    <div class="bg-white rounded-2xl border p-5 space-y-3">
-      <button id="avBtn" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-extrabold">أنا متاح دلوقتي ✅</button>
-      <p id="avNote" class="text-xs text-center font-bold text-emerald-700">الأوردرات الجديدة هتوصلك</p>
-      <div class="grid grid-cols-3 gap-2 text-center">
-        <div class="bg-slate-50 rounded-xl p-2"><b id="earn">0</b><div class="text-[11px] text-slate-500">أرباحي</div></div>
-        <div class="bg-slate-50 rounded-xl p-2"><b id="cnt">0</b><div class="text-[11px] text-slate-500">توصيلات</div></div>
-        <div class="bg-amber-50 rounded-xl p-2"><b id="debt">0</b><div class="text-[11px] text-slate-500">مديونية</div></div>
-      </div>
-      <p id="creditTxt" class="text-xs text-center font-bold text-emerald-700"></p>
-      <p class="text-xs text-red-600 font-bold text-center">لو المديونية وصلت 200، مش هيجيلك أوردرات</p>
-    </div>
-    <div class="bg-white rounded-2xl border p-5">
-      <h2 class="font-extrabold">أوردرات جديدة</h2>
-      <div id="list" class="space-y-3 mt-3 text-sm"></div>
-    </div>
-    <div class="bg-white rounded-2xl border p-5">
-      <h2 class="font-extrabold">محادثة العميل</h2>
-      <div id="chat" class="h-32 overflow-y-auto bg-slate-50 border rounded-xl p-3 my-2 text-xs">اقبل أوردر الأول</div>
-      <div class="flex gap-2">
-        <input id="chatIn" placeholder="اكتب للعميل..." class="flex-1 px-3 py-2 rounded-xl border text-sm">
-        <button id="chatBtn" class="px-4 py-2 rounded-xl bg-teal-700 text-white font-bold">إرسال</button>
-      </div>
-    </div>
-    <div class="bg-white rounded-2xl border p-5">
-      <h2 class="font-extrabold">محادثة المشرف</h2>
-      <div id="adminChat" class="h-32 overflow-y-auto bg-slate-50 border rounded-xl p-3 my-2 text-xs">اكتب للمشرف هنا</div>
-      <div class="flex gap-2">
-        <input id="adminChatIn" placeholder="اكتب للمشرف..." class="flex-1 px-3 py-2 rounded-xl border text-sm">
-        <button id="adminChatBtn" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">إرسال</button>
-      </div>
-    </div>
-    <div id="courierExtras" class="bg-white rounded-2xl border p-5">
-      <h2 class="font-extrabold">أدواتي</h2>
-      <div class="flex flex-wrap gap-2 mt-3">
-        <button onclick="showMyStats()" class="px-3 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold">📊 تقريري</button>
-        <button onclick="exportMyOrders()" class="px-3 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold">⬇️ تصدير أوردراتي</button>
-        <button onclick="showAppInfoCourier()" class="px-3 py-2 bg-white border rounded-xl text-xs font-bold">ℹ️ معلومات</button>
-        <button onclick="addComplaintCourier()" class="px-3 py-2 bg-red-100 rounded-xl text-xs font-bold">😡 شكوى للمشرف</button>
-        <button onclick="backupMyData()" class="px-3 py-2 bg-emerald-100 rounded-xl text-xs font-bold">💾 نسخة احتياطية</button>
-        <button onclick="showMyBonus()" class="px-3 py-2 bg-yellow-100 rounded-xl text-xs font-bold">🎁 مكافآتي</button>
-        <button onclick="showMyPenalty()" class="px-3 py-2 bg-red-50 rounded-xl text-xs font-bold">خصوماتي</button>
-        <button onclick="refreshAllCourier()" class="px-3 py-2 bg-white border rounded-xl text-xs font-bold">🔄 ريفريش</button>
-      </div>
-    </div>
-  </div>
-</main>
-<script>
-firebase.initializeApp({apiKey:"AIzaSyCQcnlOxguN-gEWY9Wf_Mr5GDjKFbqDsHg",authDomain:"saree3-d9156.firebaseapp.com",databaseURL:"https://saree3-d9156-default-rtdb.firebaseio.com",projectId:"saree3-d9156",storageBucket:"saree3-d9156.firebasestorage.app",messagingSenderId:"110861858344",appId:"1:110861858344:web:e23c3fc0d2323b5825a71d"});
-const db = firebase.database();
-function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-var adminSettings = {workFrom:"0", workTo:"24", minOrder:20, deliveryFee:15, paused:false};
-var couriersCache = [];
-var couponsCache = [];
-let orders=[], active=null, soundOn=false, lastOrderCount=0, lastMsgCount=0;
-let paidFromServer=0, myDebt=0, myCredit=0, myEarn=0, myJoin=null;
-let lastJoinMsg=0, lastAdminMsg=0;
-let isBlocked=false;
-let avail = localStorage.getItem("wassal_avail")==="0" ? false : true;
-let rejectedIds={};
-try{ rejectedIds=JSON.parse(localStorage.getItem("wassal_rejected")||"{}"); }catch(e){}
-let savedUser=null;
-try{ savedUser=JSON.parse(localStorage.getItem("wassal_courier")||"null"); }catch(e){}
-function playSound(){ if(!soundOn) return; try{ let a=new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg"); a.play().catch(function(){}); }catch(e){} try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){} }
-function showNotif(title, body){ try{ if("Notification" in window && Notification.permission === "granted" && document.hidden){ new Notification(title, {body: body}); } }catch(e){} }
-function enableSound(){ soundOn=true; try{ if("Notification" in window && Notification.permission !== "granted"){ Notification.requestPermission(); } }catch(e){} playSound(); alert("تم ✅ الصوت والإشعارات اشتغلوا - هيجيلك إشعار حتى لو التطبيق مش مفتوح"); }
-function getMsgs(o){ if(!o||!o.messages) return []; return Array.isArray(o.messages)?o.messages:Object.values(o.messages); }
-function getJoinMsgs(){ if(!myJoin||!myJoin.messages) return []; return Array.isArray(myJoin.messages)?myJoin.messages:Object.values(myJoin.messages); }
-function updateAvUI(){ let b=document.getElementById("avBtn"); if(!b) return; b.textContent = avail ? "أنا متاح دلوقتي ✅" : "أنا مش متاح ❌"; b.className = "w-full py-3 rounded-2xl text-white font-extrabold " + (avail ? "bg-emerald-600" : "bg-slate-400"); document.getElementById("avNote").textContent = avail ? "الأوردرات الجديدة هتوصلك" : "انت مش متاح"; }
-updateAvUI();
-function checkBlocked(){ if(!savedUser||!savedUser.phone) return; db.ref("wassal_blocked_couriers/"+savedUser.phone).on("value",function(s){ let v=s.val(); isBlocked = v && v.blocked===true; let bb=document.getElementById("blockedBox"); if(isBlocked){ if(bb) bb.classList.remove("hidden"); document.getElementById("mainApp").classList.add("hidden"); document.getElementById("joinBox").classList.add("hidden"); document.getElementById("waitingBox").classList.add("hidden"); document.getElementById("rejectedBox").classList.add("hidden"); } else { if(bb) bb.classList.add("hidden"); if(myJoin&&myJoin.status==="approved") showMain(); } }); }
-function checkJoin(){ if(savedUser&&savedUser.phone){ checkBlocked(); db.ref("wassal_join_requests/"+savedUser.phone).on("value",function(s){ myJoin=s.val(); if(!myJoin){ showJoin(); return; } if(isBlocked) return; if(myJoin.status==="approved") showMain(); else if(myJoin.status==="rejected") showRejected(); else showWaiting(); renderAdminChat(); }); } else showJoin(); }
-function showJoin(){ document.getElementById("joinBox").classList.remove("hidden"); document.getElementById("waitingBox").classList.add("hidden"); document.getElementById("rejectedBox").classList.add("hidden"); document.getElementById("mainApp").classList.add("hidden"); }
-function showWaiting(){ if(isBlocked) return; document.getElementById("joinBox").classList.add("hidden"); document.getElementById("waitingBox").classList.remove("hidden"); document.getElementById("rejectedBox").classList.add("hidden"); document.getElementById("mainApp").classList.add("hidden"); document.getElementById("wName").textContent=myJoin.name; document.getElementById("wPhone").textContent=myJoin.phone; renderJoinChat(); }
-function showRejected(){ if(isBlocked) return; document.getElementById("joinBox").classList.add("hidden"); document.getElementById("waitingBox").classList.add("hidden"); document.getElementById("rejectedBox").classList.remove("hidden"); document.getElementById("mainApp").classList.add("hidden"); }
-function showMain(){ if(isBlocked) return; document.getElementById("joinBox").classList.add("hidden"); document.getElementById("waitingBox").classList.add("hidden"); document.getElementById("rejectedBox").classList.add("hidden"); document.getElementById("mainApp").classList.remove("hidden"); document.getElementById("welcomeTxt").textContent="أهلاً بيك يا "+(savedUser?savedUser.name:"")+" 👋"; listenDebt(); renderAdminChat(); }
-checkJoin();
-function retryJoin(){ if(savedUser) db.ref("wassal_join_requests/"+savedUser.phone).update({status:"pending"}); showJoin(); }
-document.getElementById("joinBtn").addEventListener("click",function(){ let n=document.getElementById("jName").value.trim(); let p=document.getElementById("jPhone").value.trim(); let a=document.getElementById("jArea").value.trim(); let v=document.getElementById("jVehicle").value.trim(); if(n.length<2) return alert("اكتب اسمك"); if(p.length<11) return alert("اكتب رقم موبايل صح"); if(!a) return alert("اكتب منطقتك"); savedUser={name:n,phone:p,hasCash:document.getElementById("jCash").checked,area:a,vehicle:v}; localStorage.setItem("wassal_courier",JSON.stringify(savedUser)); db.ref("wassal_join_requests/"+p).set({name:n,phone:p,area:a,vehicle:v,hasCash:document.getElementById("jCash").checked,status:"pending",messages:{},time:new Date().toLocaleString("ar-EG")}).then(function(){ document.getElementById("joinMsg").textContent="تم ✅ طلبك اتبعت للمشرف"; checkJoin(); }); });
-function renderJoinChat(){ let c=document.getElementById("joinChat"); if(!c||!myJoin) return; c.innerHTML=""; getJoinMsgs().forEach(function(m){ c.innerHTML+="<div class='mb-1 "+(m.sender==="courier"?"text-left":"text-right")+"'><span class='inline-block px-2 py-1 rounded-xl "+(m.sender==="courier"?"bg-teal-700 text-white":"bg-white border")+"'>"+esc(m.text)+"</span></div>"; }); c.scrollTop=c.scrollHeight; let mc=getJoinMsgs().length; if(mc>lastJoinMsg&&lastJoinMsg>0){ playSound(); showNotif("رسالة جديدة من المشرف", "افتح التطبيق عشان تشوفها"); } lastJoinMsg=mc; }
-document.getElementById("joinChatBtn").addEventListener("click",function(){ if(!savedUser) return alert("ابعت طلب الأول"); let t=document.getElementById("joinChatIn").value.trim(); if(!t) return; db.ref("wassal_join_requests/"+savedUser.phone+"/messages").push({sender:"courier",text:t}); document.getElementById("joinChatIn").value=""; });
-function renderAdminChat(){ let c=document.getElementById("adminChat"); if(!c||!myJoin) return; c.innerHTML=""; getJoinMsgs().forEach(function(m){ c.innerHTML+="<div class='mb-1 "+(m.sender==="courier"?"text-left":"text-right")+"'><span class='inline-block px-2 py-1 rounded-xl "+(m.sender==="courier"?"bg-teal-700 text-white":"bg-white border")+"'>"+esc(m.text)+"</span></div>"; }); c.scrollTop=c.scrollHeight; let mc=getJoinMsgs().length; if(mc>lastAdminMsg&&lastAdminMsg>0){ playSound(); showNotif("رسالة جديدة من المشرف", "افتح التطبيق عشان تشوفها"); } lastAdminMsg=mc; }
-document.getElementById("adminChatBtn").addEventListener("click",function(){ if(!savedUser) return alert("سجل اسمك الأول"); let t=document.getElementById("adminChatIn").value.trim(); if(!t) return; db.ref("wassal_join_requests/"+savedUser.phone+"/messages").push({sender:"courier",text:t}); document.getElementById("adminChatIn").value=""; });
-function listenDebt(){ if(!savedUser) return; db.ref("wassal_debts/"+savedUser.phone).on("value",function(s){ paidFromServer=(s.val()&&s.val().paid)||0; calcMyDebt(); }); }
-function calcMyDebt(){ if(!savedUser) return; let total=0, earnT=0; orders.forEach(function(o){ if(o.courierPhone===savedUser.phone && o.status==="done"){ total += (o.settlement ? o.settlement.debtAmount : (o.deliveryFee||0)*0.2); earnT += (o.settlement ? o.settlement.courierNet : (o.deliveryFee||0)*0.8); } }); myCredit = Math.max(0, paidFromServer - total); myDebt = Math.max(0, total - paidFromServer); myEarn = earnT; let d=document.getElementById("debt"); if(d) d.textContent=myDebt.toFixed(0); let ct=document.getElementById("creditTxt"); if(ct) ct.textContent = myCredit>0 ? ("🟢 ليه عندك رصيد: "+myCredit.toFixed(0)+" ج - هيتشال من أي مديونية جاية") : ""; let e=document.getElementById("earn"); if(e) e.textContent=myEarn.toFixed(0); render(); }
-document.getElementById("avBtn").addEventListener("click",function(){ avail=!avail; localStorage.setItem("wassal_avail",avail?"1":"0"); updateAvUI(); render(); });
-db.ref("wassal_orders").on("value",function(s){ let newOrders=Object.values(s.val()||{}).reverse(); if(avail&&newOrders.length>lastOrderCount&&lastOrderCount>0){ playSound(); showNotif("أوردر جديد 📦", "في أوردر جديد، افتح التطبيق بسرعة"); } lastOrderCount=newOrders.length; orders=newOrders; calcMyDebt(); let o=orders.find(function(x){return x.id===active;}); if(o){ let mc=getMsgs(o).length; if(mc>lastMsgCount&&lastMsgCount>0){ playSound(); showNotif("رسالة جديدة من العميل", "افتح التطبيق عشان تشوفها"); } lastMsgCount=mc; renderChat(); } });
-function openMapToPickup(o){ let to=o.pickup.place+" "+o.pickup.street+" "+o.pickup.building; if(navigator.geolocation){ navigator.geolocation.getCurrentPosition(function(pos){ window.open("https://www.google.com/maps/dir/"+pos.coords.latitude+","+pos.coords.longitude+"/"+encodeURIComponent(to),"_blank"); },function(){ window.open("https://www.google.com/maps/search/"+encodeURIComponent(to),"_blank"); }); } else window.open("https://www.google.com/maps/search/"+encodeURIComponent(to),"_blank"); }
-function openMapToDropoff(o){ let from=o.pickup.place+" "+o.pickup.street+" "+o.pickup.building; let to=o.dropoff.place+" "+o.dropoff.street+" "+o.dropoff.building; window.open("https://www.google.com/maps/dir/"+encodeURIComponent(from)+"/"+encodeURIComponent(to),"_blank"); }
-function render(){ let box=document.getElementById("list"); if(!box) return; if(isBlocked){ box.innerHTML="<div class='text-center p-4 bg-red-50 rounded-xl'><b>انت موقوف ⏸️</b></div>"; return; } if(!avail){ box.innerHTML="<div class='text-center p-4 bg-slate-50 rounded-xl'><b>انت مش متاح ❌</b></div>"; let myActive=orders.filter(function(x){return x.courierPhone===savedUser?.phone&&x.status!=="done"&&x.status!=="pending";}); myActive.forEach(function(o){ box.appendChild(orderCard(o)); }); return; } let visible=orders.filter(function(o){ if(rejectedIds[o.id]) return false; if(o.status==="pending") return true; if(o.courierPhone===savedUser?.phone) return true; return false; }); if(!visible.length){ box.innerHTML="<div class='text-center text-slate-400 text-xs py-4'>لسه مفيش أوردرات</div>"; return; } box.innerHTML=""; visible.forEach(function(o){ box.appendChild(orderCard(o)); }); let cnt=document.getElementById("cnt"); if(cnt) cnt.textContent=orders.filter(function(x){return x.status==="done"&&savedUser&&x.courierPhone===savedUser.phone;}).length; }
-function orderCard(o){ let net=o.settlement?o.settlement.courierNet:o.deliveryFee*0.8; let debtAmt=o.settlement?o.settlement.debtAmount:o.deliveryFee*0.2; let d=document.createElement("div"); d.className="p-3 border rounded-xl "+(o.id===active?"border-teal-600 bg-teal-50":"bg-white"); let statusTxt=o.status==="pending"?"بانتظار القبول":o.status==="accepted"?"تم القبول - روح استلم":o.status==="picked_up"?"تم الاستلام - روح سلم":"تم ✅"; let blocked=myDebt>=200; let extraHtml=""; if(o.status==="pending"){ let waitTxt=o.extraStatus==="waiting"?"<p class='text-xs text-amber-700 font-bold mt-1'>⏳ مستني العميل يقبل الزيادة أو يرفضها...</p>":o.extraStatus==="accepted"?"<p class='text-xs text-emerald-700 font-bold mt-1'>✅ العميل وافق على الزيادة</p>":o.extraStatus==="rejected"?"<p class='text-xs text-red-600 font-bold mt-1'>❌ العميل رفض الزيادة</p>":""; extraHtml="<div class='bg-blue-50 border rounded-xl p-2 mt-2'><b class='text-xs'>➕ زود على سعر المسافة</b><br><span class='text-[11px] text-slate-600'>سعر التوصيل: "+o.deliveryFee+" ج</span><div class='flex gap-2 mt-1'><input id='extra_"+o.id+"' type='number' placeholder='الزيادة - مثال 15' class='flex-1 px-2 py-1 rounded-lg border text-sm'><button onclick=\"addExtra('"+o.id+"')\" class='px-3 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold'>زود ✅</button></div>"+waitTxt+"</div>"; } let hasActive = orders.some(function(x){ return savedUser && x.courierPhone===savedUser.phone && (x.status==="accepted" || x.status==="picked_up"); }); let acceptBtnHtml = ""; if(o.status==="pending"){ if(hasActive){ acceptBtnHtml = "<p class='text-amber-700 font-bold text-center w-full text-xs'>⏳ خلص الأوردر اللي معاك الأول، وبعدين اقبل جديد</p>"; } else if(blocked){ acceptBtnHtml = "<p class='text-red-600 font-bold text-center w-full'>مديونيتك "+myDebt.toFixed(0)+"</p>"; } else { acceptBtnHtml = '<button onclick="accept(\''+o.id+'\')" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold">قبول ✅</button><button onclick="rejectOrder(\''+o.id+'\')" class="flex-1 py-2 rounded-xl bg-red-600 text-white font-bold">رفض ❌</button>'; } } d.innerHTML="<b>"+esc(o.item)+"</b><div class='bg-yellow-50 border border-yellow-300 rounded-xl p-2 my-2 text-center'><b>💰 هتلم من العميل: "+o.total+" ج كاملين</b><br><span class='text-xs'>تمن الحاجة: "+o.itemPrice+" ج + سعر التوصيل: "+o.deliveryFee+" ج<br>صافي ربحك: "+net.toFixed(0)+" ج - مديونية: "+debtAmt.toFixed(0)+" ج</span></div><span class='text-xs text-slate-600'>من: "+esc(o.pickup.place)+" "+esc(o.pickup.street)+" "+esc(o.pickup.building)+"<br>إلى: "+esc(o.dropoff.place)+" "+esc(o.dropoff.street)+" "+esc(o.dropoff.building)+"<br>المسافة: "+o.distanceKm+" كيلو - العميل: "+esc(o.clientPhone)+"<br><b>الحالة: "+statusTxt+"</b></span>"+extraHtml+"<div class='flex gap-2 mt-2'>"+acceptBtnHtml+"</div><div class='space-y-2 mt-2'>"+(o.status==="accepted"?'<button onclick="openMapToPickupById(\''+o.id+'\')" class="w-full py-2 rounded-xl bg-blue-600 text-white font-bold">🗺️ خريطة - من موقعي للاستلام</button>':'')+(o.status==="picked_up"?'<button onclick="openMapToDropoffById(\''+o.id+'\')" class="w-full py-2 rounded-xl bg-blue-600 text-white font-bold">🗺️ خريطة - من الاستلام للتسليم</button>':'')+(o.status==="accepted"?'<button onclick="pickup(\''+o.id+'\')" class="w-full py-2 rounded-xl bg-amber-400 font-bold">تم الاستلام ✅ - دفعت '+o.itemPrice+' ج</button>':'')+(o.status==="picked_up"?'<button onclick="finish(\''+o.id+'\')" class="w-full py-2 rounded-xl bg-teal-700 text-white font-bold">تم التسليم ✅ - لمّيت '+o.total+' ج</button>':'')+"</div>"; d.onclick=function(e){ if(e.target.tagName==="BUTTON"||e.target.tagName==="INPUT") return; active=o.id; let oo=orders.find(function(x){return x.id===active;}); lastMsgCount=oo?getMsgs(oo).length:0; renderChat(); }; return d; }
-function addExtra(id){ let inp=document.getElementById("extra_"+id); let val=parseFloat(inp.value); if(!val) return alert("اكتب الزيادة الأول"); if(val>50) return alert("أقصى زيادة 50 ج"); let o=orders.find(function(x){return x.id===id;}); if(!o) return; let orig=o.originalDeliveryFee||o.deliveryFee; if(o.extraStatus==="waiting"||o.extraStatus==="accepted") orig=o.originalDeliveryFee; let newDelivery=orig+val; let newTotal=o.itemPrice+newDelivery; db.ref("wassal_orders/"+id).update({deliveryFee:newDelivery,total:newTotal,deliveryExtra:val,extraStatus:"waiting",settlement:{ratePerKm:8,debtRate:0.2,debtAmount:Math.round(newDelivery*0.2),courierNet:Math.round(newDelivery*0.8)}}).then(function(){ alert("تم ✅ بعت للعميل طلب زيادة "+val+" ج"); }); }
-function rejectOrder(id){ if(!confirm("متأكد عايز ترفض الأوردر ده؟")) return; rejectedIds[id]=true; localStorage.setItem("wassal_rejected",JSON.stringify(rejectedIds)); render(); }
-function openMapToPickupById(id){ let o=orders.find(function(x){return x.id===id;}); if(o) openMapToPickup(o); }
-function openMapToDropoffById(id){ let o=orders.find(function(x){return x.id===id;}); if(o) openMapToDropoff(o); }
-function accept(id){ if(isBlocked) return alert("انت موقوف ⏸️"); if(!savedUser) return alert("سجل اسمك الأول"); if(!avail) return alert("انت مش متاح"); if(myDebt>=200) return alert("مديونيتك "+myDebt.toFixed(0)); let o=orders.find(function(x){return x.id===id;}); if(o&&o.extraStatus==="waiting") return alert("استنى العميل يقبل الزيادة الأول"); let hasActive = orders.some(function(x){ return x.courierPhone===savedUser.phone && (x.status==="accepted" || x.status==="picked_up"); }); if(hasActive) return alert("خلص الأوردر اللي معاك الأول ⏳"); db.ref("wassal_orders/"+id).transaction(function(cur){ if(!cur) return cur; if(cur.status !== "pending") return; cur.status = "accepted"; cur.courierName = savedUser.name; cur.courierPhone = savedUser.phone; return cur; }, function(err, committed, snap){ if(err) return alert("حصلت مشكلة، جرب تاني"); if(!committed){ alert("الأوردر ده اتاخد خلاص ❌"); render(); return; } active=id; let oo = snap.val(); if(oo) setTimeout(function(){ openMapToPickup(oo); },300); }); }
-function pickup(id){ if(isBlocked) return alert("انت موقوف ⏸️"); db.ref("wassal_orders/"+id).update({status:"picked_up"}); alert("تم الاستلام ✅"); let o=orders.find(function(x){return x.id===id;}); if(o) setTimeout(function(){ openMapToDropoff(o); },300); }
-function finish(id){ if(isBlocked) return alert("انت موقوف ⏸️"); let o=orders.find(function(x){return x.id===id;}); if(!o) return; db.ref("wassal_orders/"+id).update({status:"done"}); alert("تم التسليم ✅ لمّيت "+o.total+" ج"); }
-function renderChat(){ let o=orders.find(function(x){return x.id===active;}); if(!o) return; let c=document.getElementById("chat"); c.innerHTML=""; getMsgs(o).forEach(function(m){ c.innerHTML+="<div class='mb-1 "+(m.sender==="courier"?"text-left":"text-right")+"'><span class='inline-block px-2 py-1 rounded-xl "+(m.sender==="courier"?"bg-teal-700 text-white":"bg-white border")+"'>"+esc(m.text)+"</span></div>"; }); c.scrollTop=c.scrollHeight; }
-document.getElementById("chatBtn").addEventListener("click",function(){ if(!active) return alert("اقبل أوردر الأول"); let t=document.getElementById("chatIn").value.trim(); if(!t) return; db.ref("wassal_orders/"+active+"/messages").push({sender:"courier",text:t}); document.getElementById("chatIn").value=""; });
-// ===== تظبيطات المشرف للمندوب - نفس الميزات، من غير ما نغير حاجة =====
-function showMyStats(){ if(!savedUser) return alert("سجل اسمك الأول"); let mine = orders.filter(function(o){ return o.courierPhone===savedUser.phone; }); let done = mine.filter(function(o){ return o.status==="done"; }); let week = mine.filter(function(o){ return o.time && (Date.now()-o.time) < 7*24*60*60*1000; }); let weekMoney = week.reduce(function(a,o){ return a + (parseFloat(o.total)||0); },0); alert("تقريري:\nأوردراتي: " + mine.length + "\nتمت: " + done.length + "\nأرباحي: " + myEarn.toFixed(0) + " ج\nمديونيتي: " + myDebt.toFixed(0) + " ج\nفلوس الأسبوع: " + weekMoney + " ج\nالشغل: حر 24 ساعة ✅"); }
-function exportMyOrders(){ if(!savedUser) return alert("سجل اسمك الأول"); let mine = orders.filter(function(o){ return o.courierPhone===savedUser.phone; }); let rows = [["الحاجة","الحالة","من","إلى","المجموع","العميل"]]; mine.forEach(function(o){ rows.push([o.item||"", o.status||"", o.pickup?o.pickup.place:"", o.dropoff?o.dropoff.place:"", o.total||0, o.clientPhone||""]); }); let csv = "\uFEFF" + rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(","); }).join("\n"); let a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download = "my_orders.csv"; a.click(); alert("تم ✅ أوردراتك نزلت"); }
-function showAppInfoCourier(){ alert("وصل أي حاجة - مندوب\nاسمك: " + (savedUser?savedUser.name:"") + "\nرقمك: " + (savedUser?savedUser.phone:"") + "\nأوردراتي: " + orders.filter(function(o){ return savedUser && o.courierPhone===savedUser.phone; }).length + "\nالشغل: حر 24 ساعة ✅"); }
-function addComplaintCourier(){ if(!savedUser) return alert("سجل اسمك الأول"); let txt = prompt("اكتب شكوتك للمشرف"); if(!txt) return; db.ref("wassal_complaints").push({phone: savedUser.phone, text: txt.slice(0,500), time: Date.now(), status:"جديد", from:"courier"}); alert("تم ✅ شكوتك اتبعتت للمشرف"); }
-function backupMyData(){ if(!savedUser) return alert("سجل اسمك الأول"); let mine = orders.filter(function(o){ return o.courierPhone===savedUser.phone; }); let data = {me: savedUser, orders: mine, earn: myEarn, debt: myDebt, time: Date.now()}; let blob = new Blob([JSON.stringify(data)], {type:"application/json"}); let a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "courier_backup.json"; a.click(); alert("تم ✅ النسخة نزلت"); }
-function showMyBonus(){ if(!savedUser) return alert("سجل اسمك الأول"); db.ref("wassal_bonus/"+savedUser.phone).once("value").then(function(s){ let all = Object.values(s.val()||{}); let total = all.reduce(function(a,b){ return a + (parseFloat(b.amount)||0); },0); alert("مكافآتك: " + total + " ج"); }); }
-function showMyPenalty(){ if(!savedUser) return alert("سجل اسمك الأول"); db.ref("wassal_penalty/"+savedUser.phone).once("value").then(function(s){ let all = Object.values(s.val()||{}); let total = all.reduce(function(a,b){ return a + (parseFloat(b.amount)||0); },0); alert("الخصومات عليك: " + total + " ج"); }); }
-function refreshAllCourier(){ location.reload(); }
-let deferredPrompt=null; let installBtn=document.getElementById("installBtn");
-window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); deferredPrompt=e; if(installBtn) installBtn.classList.remove("hidden"); });
-if(installBtn) installBtn.addEventListener("click",function(){ if(deferredPrompt) deferredPrompt.prompt(); else alert("دوس 3 نقط فوق، وبعدها تثبيت التطبيق"); });
-if("serviceWorker" in navigator){ try{ let swCode="self.addEventListener('install',function(e){self.skipWaiting();});self.addEventListener('activate',function(e){e.waitUntil(clients.claim());});"; let swUrl=URL.createObjectURL(new Blob([swCode],{type:"text/javascript"})); navigator.serviceWorker.register(swUrl).catch(function(){}); }catch(e){} }
-</script>
-</body>
-</html>
+<button id="installBtn" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-extrabold">📲 ثبّت التطبيق على الشاشة</button>
+<button onclick="enableSound()" class="w-full py-2 rounded-xl bg-amber-400 font-bold text-sm">🔔 شغل صوت التنبيهات</button>
+<div id="registerBox" class="bg-white rounded-2xl border p-5 space-y-3">
+<h2 class="font-extrabold">👋 سجل كم
