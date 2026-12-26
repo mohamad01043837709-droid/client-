@@ -185,7 +185,6 @@ let me = null, driverData = null, driverLocation = null;
 let soundOn = true, map = null, watchId = null, chatOpen = false;
 let appStarted = false, currentOrderId = null, watchedOrderId = null;
 let unsubAvailable = null, unsubCurrent = null, unsubDriver = null, unsubChat = null;
-let lastAutoOpenKey = '';
 
 onValue(ref(db, 'settings'), s => { if(s.exists()) settings = {...settings, ...s.val()}; });
 
@@ -217,19 +216,50 @@ function haversine(a,b,c,d){
 }
 
 // ============================================================
-// Auto-open Google Maps (Free - No API Key)
+// Google Maps Navigation (No popup blocker, no redirect loop)
 // ============================================================
-function openGoogleMaps(originLat, originLng, destLat, destLng){
-  let url = `https://www.google.com/maps/dir/?api=1&destination=${destLat},${destLng}&travelmode=driving`;
+function buildGoogleMapsUrl(originLat, originLng, destLat, destLng){
+  let url = `https://www.google.com/maps/dir/?api=1&destination=${destLat},${destLng}&travelmode=driving&dir_action=navigate`;
   if(originLat && originLng){
     url += `&origin=${originLat},${originLng}`;
   }
-  try{
-    const w = window.open(url, '_blank');
-    if(!w) location.href = url;
-  }catch(e){
-    location.href = url;
+  return url;
+}
+
+function openGoogleMapsManual(originLat, originLng, destLat, destLng){
+  const url = buildGoogleMapsUrl(originLat, originLng, destLat, destLng);
+  // فتح في نفس التبويب عشان لما يرجع بالـ Back يرجع للتطبيق على طول ومفيش حظر نوافذ
+  location.href = url;
+}
+
+function tryAutoOpenGoogleMaps(o){
+  if(!o || !o.pickup || !o.delivery) return;
+  const key = `${o.id}-${o.status}`;
+  const flagKey = 'wasal_auto_' + key;
+  // نفتح تلقائي مرة واحدة بس لكل حالة أوردر
+  if(sessionStorage.getItem(flagKey)) return;
+  if(o.status !== 'accepted' && o.status !== 'picked') return;
+
+  sessionStorage.setItem(flagKey, '1');
+
+  let originLat, originLng, destLat, destLng;
+  if(o.status === 'accepted'){
+    originLat = driverLocation?.lat || o.pickup.lat;
+    originLng = driverLocation?.lng || o.pickup.lng;
+    destLat = o.pickup.lat;
+    destLng = o.pickup.lng;
+  } else {
+    originLat = o.pickup.lat;
+    originLng = o.pickup.lng;
+    destLat = o.delivery.lat;
+    destLng = o.delivery.lng;
   }
+
+  setTimeout(() => {
+    if(!document.hidden){
+      location.href = buildGoogleMapsUrl(originLat, originLng, destLat, destLng);
+    }
+  }, 700);
 }
 
 // PWA Manifest
@@ -356,6 +386,14 @@ function startDriverApp(){
   watchAvailableOrders();
   syncCurrentOrder();
   watchChatNotif();
+
+  // لو المندوب راجع من خرائط جوجل وعنده أوردر شغال، افتح تبويب "الحالي" على طول
+  if(driverData?.currentOrder){
+    setTimeout(() => {
+      const curBtn = document.querySelector('.nav button[data-tab="Current"]');
+      if(curBtn) curBtn.click();
+    }, 200);
+  }
 }
 
 function updateAccountUI(){
@@ -450,17 +488,6 @@ async function acceptOrder(orderId){
   toast('تم قبول الأوردر ✅'); beep();
   document.querySelector('.nav button[data-tab="Current"]').click();
   syncCurrentOrder();
-
-  // فتح خرائط جوجل تلقائي من موقع المندوب لموقع الاستلام
-  const oSnap = await get(orderRef);
-  if(oSnap.exists()){
-    const o = oSnap.val();
-    if(o.pickup?.lat && o.pickup?.lng){
-      const originLat = driverLocation?.lat || o.pickup.lat;
-      const originLng = driverLocation?.lng || o.pickup.lng;
-      setTimeout(() => openGoogleMaps(originLat, originLng, o.pickup.lat, o.pickup.lng), 500);
-    }
-  }
 }
 
 async function rejectOrder(orderId){
@@ -494,23 +521,8 @@ function syncCurrentOrder(){
     if(!snap.exists()){ if(box) box.innerHTML = '<div class="card center muted">الأوردر مش موجود</div>'; return; }
     const o = {id: snap.key, ...snap.val()};
     renderCurrentOrder(o, box);
-    maybeAutoOpenGoogleMaps(o);
+    tryAutoOpenGoogleMaps(o);
   });
-}
-
-function maybeAutoOpenGoogleMaps(o){
-  if(!o || !o.pickup || !o.delivery) return;
-  const key = `${o.id}-${o.status}`;
-  if(lastAutoOpenKey === key) return;
-  lastAutoOpenKey = key;
-
-  if(o.status === 'accepted' && o.pickup.lat && o.pickup.lng){
-    const originLat = driverLocation?.lat || o.pickup.lat;
-    const originLng = driverLocation?.lng || o.pickup.lng;
-    setTimeout(() => openGoogleMaps(originLat, originLng, o.pickup.lat, o.pickup.lng), 600);
-  } else if(o.status === 'picked' && o.delivery.lat && o.delivery.lng){
-    setTimeout(() => openGoogleMaps(o.pickup.lat, o.pickup.lng, o.delivery.lat, o.delivery.lng), 600);
-  }
 }
 
 function renderCurrentOrder(o, box){
@@ -546,7 +558,7 @@ function renderCurrentOrder(o, box){
 
   box.querySelector('#btnCallCustomer').onclick = () => location.href = 'tel:' + o.customer.phone;
   box.querySelector('#btnGoogleMaps').onclick = () => {
-    openGoogleMaps(originLat, originLng, targetLat, targetLng);
+    openGoogleMapsManual(originLat, originLng, targetLat, targetLng);
   };
 
   initDriverMap(o);
